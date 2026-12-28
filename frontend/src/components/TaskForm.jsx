@@ -6,7 +6,7 @@ const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
 const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
 
 const inputClass =
-  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
+  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
 
 export default function TaskForm({
   initialTask = null,
@@ -32,6 +32,17 @@ export default function TaskForm({
     setDueDate(toDateInputValue(initialTask?.dueDate));
     setValidationError('');
   }, [initialTask]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !isSubmitting) {
+        onCancel();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isSubmitting, onCancel]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -65,10 +76,15 @@ export default function TaskForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="task-form-heading"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) {
+          onCancel();
+        }
+      }}
     >
       <div className="w-full max-w-lg bg-white rounded-2xl p-6 shadow-xl flex flex-col gap-4">
         <div className="flex items-center justify-between">
@@ -93,9 +109,12 @@ export default function TaskForm({
           )}
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="task-title" className="text-sm font-semibold text-slate-900">
-              Title <span className="text-red-600">*</span>
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="task-title" className="text-sm font-semibold text-slate-900">
+                Title <span className="text-red-600">*</span>
+              </label>
+              <span className="text-xs text-slate-400">{title.length}/120</span>
+            </div>
             <input
               id="task-title"
               type="text"
@@ -110,9 +129,12 @@ export default function TaskForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="task-description" className="text-sm font-semibold text-slate-900">
-              Description
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="task-description" className="text-sm font-semibold text-slate-900">
+                Description
+              </label>
+              <span className="text-xs text-slate-400">{description.length}/1000</span>
+            </div>
             <textarea
               id="task-description"
               className={`${inputClass} resize-y`}
@@ -178,7 +200,7 @@ export default function TaskForm({
           <div className="flex justify-end gap-2.5 mt-1">
             <button
               type="button"
-              className="px-4 py-2 rounded-md border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer disabled:opacity-60 transition"
+              className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer disabled:opacity-60 transition"
               onClick={onCancel}
               disabled={isSubmitting}
             >
@@ -186,7 +208,7 @@ export default function TaskForm({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-md bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer disabled:opacity-60 transition"
+              className="px-4 py-2 rounded-lg bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer disabled:opacity-60 transition"
               disabled={isSubmitting}
             >
               {isSubmitting

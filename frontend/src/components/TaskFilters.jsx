@@ -2,7 +2,7 @@ const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
 const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
 
 const controlClass =
-  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
+  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
 
 export default function TaskFilters({
   searchInput,
@@ -13,22 +13,37 @@ export default function TaskFilters({
   onPriorityChange,
   sortValue,
   onSortChange,
+  viewMode,
+  onViewModeChange,
   hasActiveFilters,
   onResetFilters,
 }) {
   return (
     <section
-      className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center gap-3"
-      aria-label="Task search and filters"
+      className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center gap-3 shadow-xs"
+      aria-label="Task search, filters, and view options"
     >
-      <div className="flex-1 min-w-[220px]">
+      <div className="relative flex-1 min-w-[220px]">
         <label htmlFor="task-search" className="sr-only">
           Search tasks by title
         </label>
+        <svg
+          className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
         <input
           id="task-search"
           type="search"
-          className={controlClass}
+          className={`${controlClass} pl-9`}
           placeholder="Search tasks by title..."
           value={searchInput}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -73,7 +88,7 @@ export default function TaskFilters({
         </select>
       </div>
 
-      <div className="w-full sm:w-auto min-w-[165px]">
+      <div className="w-full sm:w-auto min-w-[170px]">
         <label htmlFor="sort-tasks" className="sr-only">
           Sort tasks
         </label>
@@ -90,15 +105,48 @@ export default function TaskFilters({
         </select>
       </div>
 
-      {hasActiveFilters && (
-        <button
-          type="button"
-          className="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition"
-          onClick={onResetFilters}
+      <div className="flex items-center gap-2 ml-auto">
+        {hasActiveFilters && (
+          <button
+            type="button"
+            className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition"
+            onClick={onResetFilters}
+          >
+            Reset filters
+          </button>
+        )}
+
+        <div
+          className="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-0.5"
+          role="group"
+          aria-label="Layout view mode"
         >
-          Reset
-        </button>
-      )}
+          <button
+            type="button"
+            className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+              viewMode === 'grid'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+            onClick={() => onViewModeChange('grid')}
+            aria-pressed={viewMode === 'grid'}
+          >
+            Grid
+          </button>
+          <button
+            type="button"
+            className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+              viewMode === 'list'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+            onClick={() => onViewModeChange('list')}
+            aria-pressed={viewMode === 'list'}
+          >
+            List
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

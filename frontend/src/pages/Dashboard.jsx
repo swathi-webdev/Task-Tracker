@@ -6,6 +6,7 @@ import Pagination from '../components/Pagination';
 import TaskCard from '../components/TaskCard';
 import TaskFilters from '../components/TaskFilters';
 import TaskForm from '../components/TaskForm';
+import { useAuth } from '../hooks/useAuth';
 import {
   createTask,
   deleteTask,
@@ -14,9 +15,11 @@ import {
   updateTask,
 } from '../services/taskService';
 
-const PAGE_LIMIT = 6;
+const PAGE_LIMIT = 9;
 
 export default function Dashboard() {
+  const { user } = useAuth();
+
   const [tasks, setTasks] = useState([]);
   const [summary, setSummary] = useState({
     totalTasks: 0,
@@ -31,22 +34,25 @@ export default function Dashboard() {
     limit: PAGE_LIMIT,
   });
 
-  // Query state
+  // Query & view state
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [sortValue, setSortValue] = useState('createdAt:desc');
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState('grid');
 
   // UI state
   const [isLoading, setIsLoading] = useState(true);
   const [pageError, setPageError] = useState('');
+  const [feedbackMessage, setFeedbackMessage] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
   const [deletingTaskId, setDeletingTaskId] = useState(null);
+  const [updatingTaskId, setUpdatingTaskId] = useState(null);
 
   // Debounce search input to reduce unnecessary API requests
   useEffect(() => {
@@ -57,6 +63,16 @@ export default function Dashboard() {
 
     return () => clearTimeout(timer);
   }, [searchInput]);
+
+  // Auto-dismiss transient success feedback
+  useEffect(() => {
+    if (!feedbackMessage) {
+      return undefined;
+    }
+
+    const timer = setTimeout(() => setFeedbackMessage(''), 3000);
+    return () => clearTimeout(timer);
+  }, [feedbackMessage]);
 
   const fetchSummary = useCallback(async () => {
     const response = await getTaskSummary();
@@ -101,6 +117,18 @@ export default function Dashboard() {
   const hasActiveFilters = Boolean(
     searchInput.trim() || statusFilter || priorityFilter || sortValue !== 'createdAt:desc'
   );
+
+  const completionPercent =
+    summary.totalTasks > 0
+      ? Math.round((summary.completedCount / summary.totalTasks) * 100)
+      : 0;
+
+  const statusTabs = [
+    { label: 'All', value: '', count: summary.totalTasks },
+    { label: 'Pending', value: 'Pending', count: summary.pendingCount },
+    { label: 'In Progress', value: 'In Progress', count: summary.inProgressCount },
+    { label: 'Completed', value: 'Completed', count: summary.completedCount },
+  ];
 
   const handleStatusChange = (value) => {
     setStatusFilter(value);
@@ -154,9 +182,11 @@ export default function Dashboard() {
     try {
       if (editingTask?._id) {
         await updateTask(editingTask._id, payload);
+        setFeedbackMessage('Task updated successfully.');
       } else {
         await createTask(payload);
         setPage(1);
+        setFeedbackMessage('Task created successfully.');
       }
 
       setIsFormOpen(false);
@@ -173,12 +203,28 @@ export default function Dashboard() {
     }
   };
 
+  const handleQuickStatusChange = async (taskId, nextStatus) => {
+    setUpdatingTaskId(taskId);
+    setPageError('');
+
+    try {
+      await updateTask(taskId, { status: nextStatus });
+      setFeedbackMessage(`Task marked as ${nextStatus}.`);
+      await loadDashboardData();
+    } catch (error) {
+      setPageError(error.response?.data?.message || 'Failed to update task status.');
+    } finally {
+      setUpdatingTaskId(null);
+    }
+  };
+
   const handleDeleteTask = async (taskId) => {
     setDeletingTaskId(taskId);
     setPageError('');
 
     try {
       await deleteTask(taskId);
+      setFeedbackMessage('Task deleted.');
 
       // Step back one page if the last item on a non-first page was deleted
       if (tasks.length === 1 && page > 1) {
@@ -194,29 +240,29 @@ export default function Dashboard() {
   };
 
   return (
-    <main className="w-full max-w-5xl mx-auto px-5 pt-8 pb-12 flex flex-col gap-6">
+    <main className="w-full px-4 sm:px-6 lg:px-10 py-7 flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Task Dashboard
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            {user?.name ? `${user.name.split(' ')[0]}'s Workspace` : 'Task Workspace'}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Track priorities, due dates, and completion progress in one place.
+            Plan, filter, and track every task across your workflow.
           </p>
         </div>
 
         <button
           type="button"
-          className="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 cursor-pointer transition"
+          className="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 cursor-pointer transition shadow-xs"
           onClick={openCreateModal}
         >
           + New Task
         </button>
       </div>
 
-      {/* Summary metrics from GET /api/tasks/summary */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Task summary">
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-slate-300 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+      {/* Summary metrics + live completion progress from GET /api/tasks/summary */}
+      <section className="grid grid-cols-2 lg:grid-cols-5 gap-4" aria-label="Task summary">
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-slate-400 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Total Tasks
           </span>
@@ -224,7 +270,8 @@ export default function Dashboard() {
             {summary.totalTasks}
           </strong>
         </div>
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-amber-600 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-amber-500 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Pending
           </span>
@@ -232,6 +279,7 @@ export default function Dashboard() {
             {summary.pendingCount}
           </strong>
         </div>
+
         <div className="bg-white border border-slate-200 border-t-[3px] border-t-blue-600 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             In Progress
@@ -240,7 +288,8 @@ export default function Dashboard() {
             {summary.inProgressCount}
           </strong>
         </div>
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-green-600 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-emerald-600 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Completed
           </span>
@@ -248,7 +297,61 @@ export default function Dashboard() {
             {summary.completedCount}
           </strong>
         </div>
+
+        <div className="col-span-2 lg:col-span-1 bg-white border border-slate-200 border-t-[3px] border-t-slate-800 rounded-xl px-4.5 py-4 shadow-xs flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Completion
+            </span>
+            <strong className="text-sm font-bold text-slate-900">
+              {completionPercent}%
+            </strong>
+          </div>
+          <div
+            className="w-full h-2 rounded-full bg-slate-100 overflow-hidden"
+            role="progressbar"
+            aria-valuenow={completionPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Overall task completion percentage"
+          >
+            <div
+              className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+              style={{ width: `${completionPercent}%` }}
+            />
+          </div>
+        </div>
       </section>
+
+      {/* Quick status tabs synchronized with backend status query */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Quick status filter">
+        {statusTabs.map((tab) => {
+          const isActive = statusFilter === tab.value;
+          return (
+            <button
+              key={tab.label}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => handleStatusChange(tab.value)}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer transition ${
+                isActive
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-xs ${
+                  isActive ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       <TaskFilters
         searchInput={searchInput}
@@ -259,9 +362,28 @@ export default function Dashboard() {
         onPriorityChange={handlePriorityChange}
         sortValue={sortValue}
         onSortChange={handleSortChange}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
         hasActiveFilters={hasActiveFilters}
         onResetFilters={handleResetFilters}
       />
+
+      {feedbackMessage && (
+        <div
+          className="px-4 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-semibold flex items-center justify-between"
+          role="status"
+        >
+          <span>{feedbackMessage}</span>
+          <button
+            type="button"
+            className="text-emerald-700 hover:text-emerald-900 text-lg leading-none cursor-pointer"
+            onClick={() => setFeedbackMessage('')}
+            aria-label="Dismiss notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       {pageError && (
         <div className="-mt-1">
@@ -270,7 +392,7 @@ export default function Dashboard() {
       )}
 
       {isLoading ? (
-        <div className="bg-white border border-slate-200 rounded-xl px-6 py-12 text-center">
+        <div className="bg-white border border-slate-200 rounded-xl px-6 py-14 text-center">
           <LoadingSpinner label="Loading tasks..." />
         </div>
       ) : tasks.length === 0 ? (
@@ -286,14 +408,24 @@ export default function Dashboard() {
         />
       ) : (
         <>
-          <section className="flex flex-col gap-3" aria-label="Task list">
+          <section
+            className={
+              viewMode === 'grid'
+                ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4'
+                : 'flex flex-col gap-3'
+            }
+            aria-label="Task list"
+          >
             {tasks.map((task) => (
               <TaskCard
                 key={task._id}
                 task={task}
+                viewMode={viewMode}
                 onEdit={openEditModal}
                 onDelete={handleDeleteTask}
+                onQuickStatusChange={handleQuickStatusChange}
                 isDeleting={deletingTaskId === task._id}
+                isUpdatingStatus={updatingTaskId === task._id}
               />
             ))}
           </section>
