@@ -73,7 +73,7 @@ export default function TaskForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="task-form-heading"
@@ -83,8 +83,8 @@ export default function TaskForm({
         }
       }}
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar bg-white border border-slate-200 rounded-2xl shadow-2xl animate-modal-in">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
+      <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto custom-scrollbar bg-white border border-slate-200 rounded-2xl shadow-2xl animate-modal-in">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
           <div className="flex items-center gap-3">
             <span
               className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600 inline-flex items-center justify-center shrink-0"
@@ -124,7 +124,7 @@ export default function TaskForm({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="p-6 flex flex-col gap-4">
+        <form onSubmit={handleSubmit} noValidate className="p-4 sm:p-6 flex flex-col gap-4">
           {validationError && <ErrorMessage message={validationError} />}
           {serverError && (
             <ErrorMessage message={serverError.message} errors={serverError.errors} />

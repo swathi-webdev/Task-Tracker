@@ -27,7 +27,7 @@ export default function TaskCard({
 
   return (
     <article
-      className={`bg-white border border-slate-200 rounded-xl p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 flex ${
+      className={`bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 flex ${
         isGrid
           ? 'flex-col justify-between gap-4 h-full'
           : 'flex-col md:flex-row md:items-center justify-between gap-4'

@@ -42,7 +42,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-20 w-full bg-white/95 backdrop-blur-xs border-b border-slate-200">
-      <div className="max-w-5xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-5xl mx-auto px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-4">
         <Link
           to="/"
           className="inline-flex items-center gap-2.5 font-bold text-lg tracking-tight text-slate-900"
@@ -84,7 +84,7 @@ export default function Navbar() {
 
               {menuOpen && (
                 <div
-                  className="absolute right-0 top-[calc(100%+0.5rem)] min-w-56 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 z-30 animate-pop-in"
+                  className="absolute right-0 top-[calc(100%+0.5rem)] min-w-52 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 z-30 animate-pop-in"
                   role="menu"
                 >
                   <div className="px-3 py-2 flex flex-col gap-0.5">

@@ -257,15 +257,15 @@ export default function Dashboard() {
   };
 
   return (
-    <main className="w-full max-w-5xl mx-auto px-4 sm:px-5 py-6 sm:py-7 flex flex-col gap-5 lg:h-[calc(100vh-4rem)] lg:overflow-hidden">
-      {/* Fixed top workspace controls on desktop */}
-      <div className="shrink-0 flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+    <main className="w-full max-w-5xl mx-auto px-3.5 sm:px-5 py-5 sm:py-7 flex flex-col gap-4 sm:gap-5 desktop-fixed-shell">
+      {/* Fixed top workspace controls on tall desktop viewports */}
+      <div className="shrink-0 flex flex-col gap-3.5 sm:gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 break-words">
               {ownerName ? `${ownerName}'s Workspace` : 'Task Workspace'}
             </h1>
-            <p className="mt-0.5 text-sm text-slate-600">
+            <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
               Plan, filter, and track every task across your workflow.
             </p>
           </div>
@@ -281,46 +281,46 @@ export default function Dashboard() {
 
         {/* Summary metrics + live completion progress from GET /api/tasks/summary */}
         <section
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"
           aria-label="Task summary"
         >
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-secondary rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-secondary rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-secondary">
               Total Tasks
             </span>
-            <strong className="text-2xl font-bold leading-none text-slate-900">
+            <strong className="text-xl sm:text-2xl font-bold leading-none text-slate-900">
               {summary.totalTasks}
             </strong>
           </div>
 
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-warning rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-warning">
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-warning rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-warning">
               Pending
             </span>
-            <strong className="text-2xl font-bold leading-none text-slate-900">
+            <strong className="text-xl sm:text-2xl font-bold leading-none text-slate-900">
               {summary.pendingCount}
             </strong>
           </div>
 
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-primary rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-primary rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-primary">
               In Progress
             </span>
-            <strong className="text-2xl font-bold leading-none text-slate-900">
+            <strong className="text-xl sm:text-2xl font-bold leading-none text-slate-900">
               {summary.inProgressCount}
             </strong>
           </div>
 
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-success rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-success">
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-success rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-success">
               Completed
             </span>
-            <strong className="text-2xl font-bold leading-none text-slate-900">
+            <strong className="text-xl sm:text-2xl font-bold leading-none text-slate-900">
               {summary.completedCount}
             </strong>
           </div>
 
-          <div className="col-span-2 sm:col-span-2 lg:col-span-1 bg-white border border-slate-200 border-t-[3px] border-t-slate-800 rounded-xl px-4 py-3 shadow-2xs flex flex-col justify-between gap-2">
+          <div className="col-span-2 sm:col-span-2 lg:col-span-1 bg-white border border-slate-200 border-t-[3px] border-t-slate-800 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Completion
@@ -400,7 +400,7 @@ export default function Dashboard() {
       </div>
 
       {/* Scrollable task content region */}
-      <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar lg:pr-1">
+      <div className="desktop-scroll-region custom-scrollbar">
         {isLoading ? (
           <div className="bg-white border border-slate-200 rounded-xl px-6 py-14 text-center">
             <LoadingSpinner label="Loading tasks..." />
@@ -456,7 +456,7 @@ export default function Dashboard() {
       {/* Floating animated CRUD toast popup */}
       {feedbackMessage && (
         <div
-          className="fixed bottom-5 right-5 z-40 max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-xl flex items-center gap-3 animate-toast-in"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-xl flex items-center justify-between sm:justify-start gap-3 animate-toast-in"
           role="status"
         >
           <span

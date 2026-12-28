@@ -98,6 +98,20 @@
   }
 }
 
+@media (min-width: 1024px) and (min-height: 760px) {
+  .desktop-fixed-shell {
+    height: calc(100vh - 4rem);
+    overflow: hidden;
+  }
+
+  .desktop-scroll-region {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
   .animate-modal-in,

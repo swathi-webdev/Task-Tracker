@@ -32,6 +32,8 @@ api.interceptors.response.use(
     // Clear stale JWT and notify AuthContext when a protected endpoint rejects the token
     if (status === 401 && !isAuthAttempt && localStorage.getItem(TOKEN_STORAGE_KEY)) {
       localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem('taskflow_user');
+      localStorage.removeItem('taskflow_expires_at');
       window.dispatchEvent(new CustomEvent('taskflow:unauthorized'));
     }
 
