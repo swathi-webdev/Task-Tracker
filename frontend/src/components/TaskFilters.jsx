@@ -20,10 +20,10 @@ export default function TaskFilters({
 }) {
   return (
     <section
-      className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center gap-3 shadow-xs"
+      className="bg-white border border-slate-200 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center gap-3 shadow-xs"
       aria-label="Task search, filters, and view options"
     >
-      <div className="relative flex-1 min-w-[220px]">
+      <div className="relative sm:col-span-2 lg:flex-1 lg:min-w-[200px]">
         <label htmlFor="task-search" className="sr-only">
           Search tasks by title
         </label>
@@ -50,7 +50,7 @@ export default function TaskFilters({
         />
       </div>
 
-      <div className="w-full sm:w-auto min-w-[150px]">
+      <div className="lg:w-36">
         <label htmlFor="filter-status" className="sr-only">
           Filter by status
         </label>
@@ -69,7 +69,7 @@ export default function TaskFilters({
         </select>
       </div>
 
-      <div className="w-full sm:w-auto min-w-[150px]">
+      <div className="lg:w-36">
         <label htmlFor="filter-priority" className="sr-only">
           Filter by priority
         </label>
@@ -88,7 +88,7 @@ export default function TaskFilters({
         </select>
       </div>
 
-      <div className="w-full sm:w-auto min-w-[170px]">
+      <div className="sm:col-span-2 lg:w-44">
         <label htmlFor="sort-tasks" className="sr-only">
           Sort tasks
         </label>
@@ -105,19 +105,19 @@ export default function TaskFilters({
         </select>
       </div>
 
-      <div className="flex items-center gap-2 ml-auto">
+      <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2 lg:ml-auto">
         {hasActiveFilters && (
           <button
             type="button"
             className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition"
             onClick={onResetFilters}
           >
-            Reset filters
+            Reset
           </button>
         )}
 
         <div
-          className="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-0.5"
+          className="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-0.5 ml-auto sm:ml-0"
           role="group"
           aria-label="Layout view mode"
         >

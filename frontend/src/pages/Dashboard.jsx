@@ -240,10 +240,10 @@ export default function Dashboard() {
   };
 
   return (
-    <main className="w-full px-4 sm:px-6 lg:px-10 py-7 flex flex-col gap-6">
+    <main className="w-full max-w-5xl mx-auto px-4 sm:px-5 py-6 sm:py-8 flex flex-col gap-5 sm:gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             {user?.name ? `${user.name.split(' ')[0]}'s Workspace` : 'Task Workspace'}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -253,7 +253,7 @@ export default function Dashboard() {
 
         <button
           type="button"
-          className="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 cursor-pointer transition shadow-xs"
+          className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 cursor-pointer transition shadow-xs"
           onClick={openCreateModal}
         >
           + New Task
@@ -261,44 +261,47 @@ export default function Dashboard() {
       </div>
 
       {/* Summary metrics + live completion progress from GET /api/tasks/summary */}
-      <section className="grid grid-cols-2 lg:grid-cols-5 gap-4" aria-label="Task summary">
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-slate-400 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+      <section
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"
+        aria-label="Task summary"
+      >
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-slate-400 rounded-xl px-4 py-3.5 shadow-xs flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Total Tasks
           </span>
-          <strong className="text-3xl font-bold leading-none text-slate-900">
+          <strong className="text-2xl sm:text-3xl font-bold leading-none text-slate-900">
             {summary.totalTasks}
           </strong>
         </div>
 
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-amber-500 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-amber-500 rounded-xl px-4 py-3.5 shadow-xs flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Pending
           </span>
-          <strong className="text-3xl font-bold leading-none text-slate-900">
+          <strong className="text-2xl sm:text-3xl font-bold leading-none text-slate-900">
             {summary.pendingCount}
           </strong>
         </div>
 
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-blue-600 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-blue-600 rounded-xl px-4 py-3.5 shadow-xs flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             In Progress
           </span>
-          <strong className="text-3xl font-bold leading-none text-slate-900">
+          <strong className="text-2xl sm:text-3xl font-bold leading-none text-slate-900">
             {summary.inProgressCount}
           </strong>
         </div>
 
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-emerald-600 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-emerald-600 rounded-xl px-4 py-3.5 shadow-xs flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Completed
           </span>
-          <strong className="text-3xl font-bold leading-none text-slate-900">
+          <strong className="text-2xl sm:text-3xl font-bold leading-none text-slate-900">
             {summary.completedCount}
           </strong>
         </div>
 
-        <div className="col-span-2 lg:col-span-1 bg-white border border-slate-200 border-t-[3px] border-t-slate-800 rounded-xl px-4.5 py-4 shadow-xs flex flex-col justify-between gap-2">
+        <div className="col-span-2 sm:col-span-2 lg:col-span-1 bg-white border border-slate-200 border-t-[3px] border-t-slate-800 rounded-xl px-4 py-3.5 shadow-xs flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Completion
@@ -411,7 +414,7 @@ export default function Dashboard() {
           <section
             className={
               viewMode === 'grid'
-                ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4'
+                ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
                 : 'flex flex-col gap-3'
             }
             aria-label="Task list"

@@ -42,7 +42,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-20 w-full bg-white border-b border-slate-200">
-      <div className="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-5xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-4">
         <Link
           to="/"
           className="inline-flex items-center gap-2.5 font-bold text-lg tracking-tight text-slate-900"

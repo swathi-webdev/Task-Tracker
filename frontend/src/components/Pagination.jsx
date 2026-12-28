@@ -19,14 +19,14 @@ export default function Pagination({
 
   return (
     <nav
-      className="flex flex-wrap items-center justify-between gap-4 pt-2"
+      className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2"
       aria-label="Task pagination"
     >
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-slate-600 text-center sm:text-left">
         Showing {startItem}–{endItem} of {totalTasks} tasks
       </p>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"
           className="px-3 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition"
@@ -36,7 +36,7 @@ export default function Pagination({
           Previous
         </button>
 
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center justify-center gap-1">
           {pages.map((pageNumber) => (
             <button
               key={pageNumber}
