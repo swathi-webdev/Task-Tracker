@@ -69,12 +69,7 @@ export default function Register() {
         password,
       });
 
-      navigate('/login', {
-        replace: true,
-        state: {
-          successMessage: 'Account created successfully! Please sign in.',
-        },
-      });
+      navigate('/', { replace: true });
     } catch (error) {
       if (!error.response) {
         setErrorState({

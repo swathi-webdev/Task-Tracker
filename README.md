@@ -240,7 +240,7 @@ All responses follow a consistent JSON envelope:
 
 ## 12. JWT Authentication Flow
 
-1. **Register (`POST /api/auth/register`):** Input is validated and email normalized. Password is hashed in `User` `pre('save')` middleware with `bcryptjs` (`12` rounds).
+1. **Register (`POST /api/auth/register`):** Input is validated and email normalized. Password is hashed in `User` `pre('save')` middleware with `bcryptjs` (`12` rounds), and `generateToken()` issues a JWT so newly registered users are signed in immediately.
 2. **Login (`POST /api/auth/login`):** Controller fetches user with `.select('+password')` and verifies via `bcrypt.compare`. On match, `generateToken()` signs `{ id: user._id }` using `JWT_SECRET` and `JWT_EXPIRES_IN`.
 3. **Frontend Storage & Hydration:** Frontend stores only the JWT (`taskflow_token`), never passwords. On reload, `AuthContext` calls `GET /api/auth/me` to validate the session.
 4. **Protected API Calls:** Axios attaches `Authorization: Bearer <token>`. Backend `protect` middleware verifies the signature, checks expiration, loads `User` from DB, and sets `req.user`.

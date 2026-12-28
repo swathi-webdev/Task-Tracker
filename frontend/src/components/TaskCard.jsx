@@ -3,15 +3,15 @@ import { formatDate, isTaskOverdue } from '../utils/formatDate';
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
 
 const STATUS_BADGE = {
-  Pending: 'bg-amber-50 text-amber-800 border-amber-200',
-  'In Progress': 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  Completed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  Pending: 'badge-warning',
+  'In Progress': 'badge-primary',
+  Completed: 'badge-success',
 };
 
 const PRIORITY_BADGE = {
-  Low: 'bg-slate-100 text-slate-700',
-  Medium: 'bg-indigo-100 text-indigo-800',
-  High: 'bg-rose-100 text-rose-800',
+  Low: 'badge-secondary',
+  Medium: 'badge-primary',
+  High: 'badge-danger',
 };
 
 export default function TaskCard({
@@ -45,7 +45,7 @@ export default function TaskCard({
             {task.title}
           </h3>
           <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
+            className={`badge shrink-0 ${
               PRIORITY_BADGE[task.priority] || PRIORITY_BADGE.Medium
             }`}
           >
@@ -68,7 +68,7 @@ export default function TaskCard({
             value={task.status}
             disabled={isUpdatingStatus}
             onChange={(e) => onQuickStatusChange(task._id, e.target.value)}
-            className={`px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+            className={`badge cursor-pointer transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               STATUS_BADGE[task.status] || STATUS_BADGE.Pending
             }`}
           >

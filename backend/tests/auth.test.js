@@ -23,11 +23,12 @@ describe('Authentication API (/api/auth)', () => {
     password: 'Password123',
   };
 
-  it('registers a new user, hashes password, and excludes password from response', async () => {
+  it('registers a new user, hashes password, returns JWT, and excludes password from response', async () => {
     const res = await request(app).post('/api/auth/register').send(validUser);
 
     expect(res.statusCode).toBe(201);
     expect(res.body.success).toBe(true);
+    expect(res.body.data.token).toBeTruthy();
     expect(res.body.data.user.email).toBe('alice.johnson@example.com');
     expect(res.body.data.user.password).toBeUndefined();
 

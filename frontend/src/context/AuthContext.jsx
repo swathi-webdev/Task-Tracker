@@ -70,19 +70,33 @@ export function AuthProvider({ children }) {
     };
   }, [clearSession]);
 
-  const login = useCallback(async (credentials) => {
-    const response = await loginRequest(credentials);
-    const { token: newToken, user: authenticatedUser } = response.data;
+  const establishSession = useCallback((authData) => {
+    const { token: newToken, user: authenticatedUser } = authData;
     localStorage.setItem(TOKEN_STORAGE_KEY, newToken);
     setToken(newToken);
     setUser(authenticatedUser);
     setSessionMessage('');
-    return response;
   }, []);
 
-  const register = useCallback(async (details) => {
-    return registerRequest(details);
-  }, []);
+  const login = useCallback(
+    async (credentials) => {
+      const response = await loginRequest(credentials);
+      establishSession(response.data);
+      return response;
+    },
+    [establishSession]
+  );
+
+  const register = useCallback(
+    async (details) => {
+      const response = await registerRequest(details);
+      if (response.data?.token && response.data?.user) {
+        establishSession(response.data);
+      }
+      return response;
+    },
+    [establishSession]
+  );
 
   const logout = useCallback(() => {
     clearSession();

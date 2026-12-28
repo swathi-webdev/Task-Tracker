@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-secondary: #475569;
+  --color-warning: #d97706;
+  --color-warning-hover: #b45309;
+  --color-success: #059669;
+  --color-danger: #e11d48;
+}
+
 @layer base {
   body {
     background-color: #f4f6fb;
@@ -99,7 +109,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
 
   .btn-sm {
@@ -107,26 +117,54 @@
   }
 
   .btn-primary {
-    @apply bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 active:scale-[0.99];
+    @apply bg-primary text-white shadow-xs hover:bg-primary-hover active:scale-[0.99];
   }
 
   .btn-secondary {
-    @apply bg-white text-slate-700 border border-slate-300 shadow-2xs hover:bg-slate-50 hover:border-slate-400 active:scale-[0.99];
+    @apply bg-white text-secondary border border-slate-300 shadow-2xs hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 active:scale-[0.99];
+  }
+
+  .btn-warning {
+    @apply bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 hover:border-amber-400 active:scale-[0.99] focus-visible:outline-warning;
   }
 
   .btn-danger {
-    @apply bg-rose-600 text-white shadow-xs hover:bg-rose-700 active:scale-[0.99] focus-visible:outline-rose-600;
+    @apply bg-danger text-white shadow-xs hover:bg-rose-700 active:scale-[0.99] focus-visible:outline-danger;
   }
 
   .btn-danger-soft {
-    @apply bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 hover:border-rose-300 active:scale-[0.99] focus-visible:outline-rose-600;
+    @apply bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 hover:border-rose-300 active:scale-[0.99] focus-visible:outline-danger;
   }
 
   .btn-ghost {
-    @apply bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+    @apply bg-transparent text-secondary hover:bg-slate-100 hover:text-slate-900;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
+
+  .badge-primary {
+    @apply bg-indigo-50 text-indigo-700 border border-indigo-200;
+  }
+
+  .badge-secondary {
+    @apply bg-slate-100 text-slate-700 border border-slate-200;
+  }
+
+  .badge-warning {
+    @apply bg-amber-50 text-amber-800 border border-amber-200;
+  }
+
+  .badge-success {
+    @apply bg-emerald-50 text-emerald-800 border border-emerald-200;
+  }
+
+  .badge-danger {
+    @apply bg-rose-50 text-rose-800 border border-rose-200;
   }
 
   .form-control {
-    @apply w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg transition-colors focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600;
+    @apply w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg transition-colors focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary;
   }
 }

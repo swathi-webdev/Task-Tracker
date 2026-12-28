@@ -18,8 +18,17 @@ import {
 
 const PAGE_LIMIT = 9;
 
+const formatWorkspaceOwner = (fullName) => {
+  const firstWord = fullName?.trim().split(/\s+/)[0] || '';
+  if (!firstWord) {
+    return '';
+  }
+  return firstWord.charAt(0).toUpperCase() + firstWord.slice(1);
+};
+
 export default function Dashboard() {
   const { user } = useAuth();
+  const ownerName = formatWorkspaceOwner(user?.name);
 
   const [tasks, setTasks] = useState([]);
   const [summary, setSummary] = useState({
@@ -254,7 +263,7 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              {user?.name ? `${user.name.split(' ')[0]}'s Workspace` : 'Task Workspace'}
+              {ownerName ? `${ownerName}'s Workspace` : 'Task Workspace'}
             </h1>
             <p className="mt-0.5 text-sm text-slate-600">
               Plan, filter, and track every task across your workflow.
@@ -275,8 +284,8 @@ export default function Dashboard() {
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
           aria-label="Task summary"
         >
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-slate-400 rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-secondary rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
               Total Tasks
             </span>
             <strong className="text-2xl font-bold leading-none text-slate-900">
@@ -284,8 +293,8 @@ export default function Dashboard() {
             </strong>
           </div>
 
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-amber-500 rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-warning rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-warning">
               Pending
             </span>
             <strong className="text-2xl font-bold leading-none text-slate-900">
@@ -293,8 +302,8 @@ export default function Dashboard() {
             </strong>
           </div>
 
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-indigo-600 rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-primary rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">
               In Progress
             </span>
             <strong className="text-2xl font-bold leading-none text-slate-900">
@@ -302,8 +311,8 @@ export default function Dashboard() {
             </strong>
           </div>
 
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-emerald-600 rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-success rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-success">
               Completed
             </span>
             <strong className="text-2xl font-bold leading-none text-slate-900">
@@ -329,7 +338,7 @@ export default function Dashboard() {
               aria-label="Overall task completion percentage"
             >
               <div
-                className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+                className="h-full bg-success rounded-full transition-all duration-300"
                 style={{ width: `${completionPercent}%` }}
               />
             </div>
@@ -353,14 +362,14 @@ export default function Dashboard() {
                 onClick={() => handleStatusChange(tab.value)}
                 className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer transition-all duration-150 ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-secondary hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-xs ${
-                    isActive ? 'bg-indigo-500 text-white' : 'bg-slate-100 text-slate-600'
+                    isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-secondary'
                   }`}
                 >
                   {tab.count}
