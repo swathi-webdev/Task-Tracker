@@ -158,15 +158,6 @@ export default function Dashboard() {
     setPage(1);
   };
 
-  const handleResetFilters = () => {
-    setSearchInput('');
-    setDebouncedSearch('');
-    setStatusFilter('');
-    setPriorityFilter('');
-    setSortValue('createdAt:desc');
-    setPage(1);
-  };
-
   const openCreateModal = () => {
     setEditingTask(null);
     setFormError(null);
@@ -406,8 +397,6 @@ export default function Dashboard() {
           onSortChange={handleSortChange}
           viewMode={viewMode}
           onViewModeChange={setViewMode}
-          hasActiveFilters={hasActiveFilters}
-          onResetFilters={handleResetFilters}
         />
 
         {pageError && (
@@ -429,9 +418,8 @@ export default function Dashboard() {
                 ? 'Try clearing or adjusting your search and filter criteria.'
                 : 'Create your first task to organize your upcoming work.'
             }
-            actionLabel={hasActiveFilters ? 'Reset filters' : 'Create your first task'}
-            actionVariant={hasActiveFilters ? 'warning' : 'primary'}
-            onAction={hasActiveFilters ? handleResetFilters : openCreateModal}
+            actionLabel={hasActiveFilters ? undefined : 'Create your first task'}
+            onAction={hasActiveFilters ? undefined : openCreateModal}
           />
         ) : (
           <section

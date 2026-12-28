@@ -12,8 +12,6 @@ export default function TaskFilters({
   onSortChange,
   viewMode,
   onViewModeChange,
-  hasActiveFilters,
-  onResetFilters,
 }) {
   return (
     <section
@@ -112,20 +110,9 @@ export default function TaskFilters({
         </select>
       </div>
 
-      <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2 lg:ml-auto">
-        {hasActiveFilters && (
-          <button
-            type="button"
-            className="btn btn-warning btn-sm"
-            onClick={onResetFilters}
-          >
-            <span aria-hidden="true">↺</span>
-            <span>Reset</span>
-          </button>
-        )}
-
+      <div className="sm:col-span-2 flex items-center justify-end lg:ml-auto">
         <div
-          className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 ml-auto sm:ml-0"
+          className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5"
           role="group"
           aria-label="Layout view mode"
         >
