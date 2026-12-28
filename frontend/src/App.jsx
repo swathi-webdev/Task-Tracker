@@ -11,7 +11,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="app-shell">
+        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
           <Navbar />
           <Routes>
             <Route

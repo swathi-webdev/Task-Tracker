@@ -18,28 +18,33 @@ export default function Pagination({
   }
 
   return (
-    <nav className="pagination" aria-label="Task pagination">
-      <p className="pagination-info">
+    <nav
+      className="flex flex-wrap items-center justify-between gap-4 pt-2"
+      aria-label="Task pagination"
+    >
+      <p className="text-sm text-slate-600">
         Showing {startItem}–{endItem} of {totalTasks} tasks
       </p>
 
-      <div className="pagination-controls">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className="px-3 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
         >
           Previous
         </button>
 
-        <div className="pagination-pages">
+        <div className="flex items-center gap-1">
           {pages.map((pageNumber) => (
             <button
               key={pageNumber}
               type="button"
-              className={`btn btn-sm ${
-                pageNumber === currentPage ? 'btn-primary' : 'btn-ghost'
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+                pageNumber === currentPage
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
               onClick={() => onPageChange(pageNumber)}
               aria-current={pageNumber === currentPage ? 'page' : undefined}
@@ -51,7 +56,7 @@ export default function Pagination({
 
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className="px-3 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
         >

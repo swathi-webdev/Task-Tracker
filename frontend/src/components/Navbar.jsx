@@ -41,28 +41,34 @@ export default function Navbar() {
   };
 
   return (
-    <header className="navbar">
-      <div className="container navbar-inner">
-        <Link to="/" className="navbar-brand">
-          <span className="brand-mark" aria-hidden="true">
+    <header className="sticky top-0 z-20 bg-white border-b border-slate-200">
+      <div className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2.5 font-bold text-lg tracking-tight text-slate-900"
+        >
+          <span
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white text-sm font-bold"
+            aria-hidden="true"
+          >
             TF
           </span>
           <span>TaskFlow</span>
         </Link>
 
         {isAuthenticated && (
-          <nav className="navbar-actions" aria-label="User navigation">
-            <div className="profile-menu" ref={menuRef}>
+          <nav className="flex items-center gap-3" aria-label="User navigation">
+            <div className="relative" ref={menuRef}>
               <button
                 type="button"
-                className="profile-trigger"
+                className="w-9 h-9 rounded-full border border-slate-300 bg-slate-100 text-slate-800 inline-flex items-center justify-center cursor-pointer transition hover:bg-slate-200 hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
                 aria-label="Open profile menu"
               >
                 <svg
-                  className="profile-icon"
+                  className="w-5 h-5"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -77,18 +83,25 @@ export default function Navbar() {
               </button>
 
               {menuOpen && (
-                <div className="profile-dropdown" role="menu">
-                  <div className="profile-dropdown-header">
-                    <span className="profile-dropdown-name">{user?.name}</span>
+                <div
+                  className="absolute right-0 top-[calc(100%+0.5rem)] min-w-52 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 z-30"
+                  role="menu"
+                >
+                  <div className="px-2.5 py-2 flex flex-col gap-0.5">
+                    <span className="text-sm font-semibold text-slate-900 break-words">
+                      {user?.name}
+                    </span>
                     {user?.email && (
-                      <span className="profile-dropdown-email">{user.email}</span>
+                      <span className="text-xs text-slate-500 break-all">
+                        {user.email}
+                      </span>
                     )}
                   </div>
-                  <div className="profile-dropdown-divider" />
+                  <div className="h-px bg-slate-200 my-1" />
                   <button
                     type="button"
                     role="menuitem"
-                    className="profile-dropdown-item profile-dropdown-logout"
+                    className="w-full text-left rounded-md px-2.5 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 cursor-pointer transition"
                     onClick={handleLogout}
                   >
                     Log out

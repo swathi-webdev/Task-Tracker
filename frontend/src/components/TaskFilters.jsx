@@ -1,6 +1,9 @@
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
 const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
 
+const controlClass =
+  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
+
 export default function TaskFilters({
   searchInput,
   onSearchChange,
@@ -14,28 +17,31 @@ export default function TaskFilters({
   onResetFilters,
 }) {
   return (
-    <section className="filters-bar" aria-label="Task search and filters">
-      <div className="filter-group filter-search">
+    <section
+      className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center gap-3"
+      aria-label="Task search and filters"
+    >
+      <div className="flex-1 min-w-[220px]">
         <label htmlFor="task-search" className="sr-only">
           Search tasks by title
         </label>
         <input
           id="task-search"
           type="search"
-          className="form-input"
+          className={controlClass}
           placeholder="Search tasks by title..."
           value={searchInput}
           onChange={(e) => onSearchChange(e.target.value)}
         />
       </div>
 
-      <div className="filter-group">
+      <div className="w-full sm:w-auto min-w-[150px]">
         <label htmlFor="filter-status" className="sr-only">
           Filter by status
         </label>
         <select
           id="filter-status"
-          className="form-select"
+          className={controlClass}
           value={status}
           onChange={(e) => onStatusChange(e.target.value)}
         >
@@ -48,13 +54,13 @@ export default function TaskFilters({
         </select>
       </div>
 
-      <div className="filter-group">
+      <div className="w-full sm:w-auto min-w-[150px]">
         <label htmlFor="filter-priority" className="sr-only">
           Filter by priority
         </label>
         <select
           id="filter-priority"
-          className="form-select"
+          className={controlClass}
           value={priority}
           onChange={(e) => onPriorityChange(e.target.value)}
         >
@@ -67,13 +73,13 @@ export default function TaskFilters({
         </select>
       </div>
 
-      <div className="filter-group">
+      <div className="w-full sm:w-auto min-w-[165px]">
         <label htmlFor="sort-tasks" className="sr-only">
           Sort tasks
         </label>
         <select
           id="sort-tasks"
-          className="form-select"
+          className={controlClass}
           value={sortValue}
           onChange={(e) => onSortChange(e.target.value)}
         >
@@ -87,7 +93,7 @@ export default function TaskFilters({
       {hasActiveFilters && (
         <button
           type="button"
-          className="btn btn-ghost btn-sm"
+          className="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition"
           onClick={onResetFilters}
         >
           Reset

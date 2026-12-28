@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children }) {
 
   if (isInitializing) {
     return (
-      <div className="page-center">
+      <div className="flex-1 flex items-center justify-center px-4 py-8">
         <LoadingSpinner label="Verifying your session..." />
       </div>
     );

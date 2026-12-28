@@ -28,7 +28,7 @@ The codebase separates concerns cleanly across validation, authentication middle
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React 18, Vite 6, React Router DOM 7, Axios, Context API, CSS3 |
+| **Frontend** | React 18, Vite 6, React Router DOM 7, Axios, Context API, Tailwind CSS 4 |
 | **Backend** | Node.js, Express.js 4, Mongoose 9, `jsonwebtoken`, `bcryptjs`, `express-validator`, `helmet`, `cors`, `express-rate-limit` |
 | **Database** | MongoDB Atlas (Aggregation Pipeline + Compound Indexes) |
 | **Testing** | Jest, Supertest (in-memory Mongoose harness by default, or live DB via `MONGO_TEST_URI`) |

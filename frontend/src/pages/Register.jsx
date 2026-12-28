@@ -3,6 +3,9 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import ErrorMessage from '../components/ErrorMessage';
 import { useAuth } from '../hooks/useAuth';
 
+const inputClass =
+  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
+
 export default function Register() {
   const { isAuthenticated, register } = useAuth();
   const navigate = useNavigate();
@@ -94,13 +97,18 @@ export default function Register() {
   };
 
   return (
-    <main className="auth-page">
-      <section className="auth-card" aria-labelledby="register-heading">
-        <div className="auth-header">
-          <h1 id="register-heading" className="auth-title">
+    <main className="flex-1 flex items-center justify-center px-4 py-8">
+      <section
+        className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col gap-4.5"
+        aria-labelledby="register-heading"
+      >
+        <div className="flex flex-col gap-1">
+          <h1 id="register-heading" className="text-2xl font-bold text-slate-900">
             Create your account
           </h1>
-          <p className="auth-subtitle">Start organizing your tasks with TaskFlow.</p>
+          <p className="text-sm text-slate-600">
+            Start organizing your tasks with TaskFlow.
+          </p>
         </div>
 
         <ErrorMessage
@@ -109,16 +117,16 @@ export default function Register() {
           onDismiss={() => setErrorState({ message: '', errors: [] })}
         />
 
-        <form onSubmit={handleSubmit} noValidate className="auth-form">
-          <div className="form-field">
-            <label htmlFor="register-name" className="form-label">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="register-name" className="text-sm font-semibold text-slate-900">
               Full name
             </label>
             <input
               id="register-name"
               type="text"
               autoComplete="name"
-              className="form-input"
+              className={inputClass}
               placeholder="Jane Doe"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -127,15 +135,15 @@ export default function Register() {
             />
           </div>
 
-          <div className="form-field">
-            <label htmlFor="register-email" className="form-label">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="register-email" className="text-sm font-semibold text-slate-900">
               Email address
             </label>
             <input
               id="register-email"
               type="email"
               autoComplete="email"
-              className="form-input"
+              className={inputClass}
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -144,15 +152,15 @@ export default function Register() {
             />
           </div>
 
-          <div className="form-field">
-            <label htmlFor="register-password" className="form-label">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="register-password" className="text-sm font-semibold text-slate-900">
               Password
             </label>
             <input
               id="register-password"
               type="password"
               autoComplete="new-password"
-              className="form-input"
+              className={inputClass}
               placeholder="Min. 8 chars (upper, lower, number)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -161,15 +169,18 @@ export default function Register() {
             />
           </div>
 
-          <div className="form-field">
-            <label htmlFor="register-confirm-password" className="form-label">
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="register-confirm-password"
+              className="text-sm font-semibold text-slate-900"
+            >
               Confirm password
             </label>
             <input
               id="register-confirm-password"
               type="password"
               autoComplete="new-password"
-              className="form-input"
+              className={inputClass}
               placeholder="Re-enter your password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -178,14 +189,18 @@ export default function Register() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary btn-full" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className="w-full py-2.5 px-4 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 cursor-pointer transition"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? 'Creating account...' : 'Create account'}
           </button>
         </form>
 
-        <p className="auth-footer">
+        <p className="text-center text-sm text-slate-600">
           Already have an account?{' '}
-          <Link to="/login" className="text-link">
+          <Link to="/login" className="text-blue-600 font-semibold hover:underline">
             Sign in
           </Link>
         </p>

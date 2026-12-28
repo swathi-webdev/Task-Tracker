@@ -3,6 +3,9 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import ErrorMessage from '../components/ErrorMessage';
 import { useAuth } from '../hooks/useAuth';
 
+const inputClass =
+  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
+
 export default function Login() {
   const { isAuthenticated, login, sessionMessage, clearSessionMessage } = useAuth();
   const navigate = useNavigate();
@@ -61,38 +64,48 @@ export default function Login() {
   };
 
   return (
-    <main className="auth-page">
-      <section className="auth-card" aria-labelledby="login-heading">
-        <div className="auth-header">
-          <h1 id="login-heading" className="auth-title">
+    <main className="flex-1 flex items-center justify-center px-4 py-8">
+      <section
+        className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col gap-4.5"
+        aria-labelledby="login-heading"
+      >
+        <div className="flex flex-col gap-1">
+          <h1 id="login-heading" className="text-2xl font-bold text-slate-900">
             Welcome back
           </h1>
-          <p className="auth-subtitle">Sign in to manage your tasks on TaskFlow.</p>
+          <p className="text-sm text-slate-600">
+            Sign in to manage your tasks on TaskFlow.
+          </p>
         </div>
 
         {successBanner && (
-          <div className="alert alert-success" role="status">
-            <p className="alert-title">{successBanner}</p>
+          <div
+            className="px-3.5 py-3 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-semibold"
+            role="status"
+          >
+            {successBanner}
           </div>
         )}
 
-        {sessionMessage && <ErrorMessage message={sessionMessage} onDismiss={clearSessionMessage} />}
+        {sessionMessage && (
+          <ErrorMessage message={sessionMessage} onDismiss={clearSessionMessage} />
+        )}
         <ErrorMessage
           message={errorState.message}
           errors={errorState.errors}
           onDismiss={() => setErrorState({ message: '', errors: [] })}
         />
 
-        <form onSubmit={handleSubmit} noValidate className="auth-form">
-          <div className="form-field">
-            <label htmlFor="login-email" className="form-label">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="login-email" className="text-sm font-semibold text-slate-900">
               Email address
             </label>
             <input
               id="login-email"
               type="email"
               autoComplete="email"
-              className="form-input"
+              className={inputClass}
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -100,15 +113,15 @@ export default function Login() {
             />
           </div>
 
-          <div className="form-field">
-            <label htmlFor="login-password" className="form-label">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="login-password" className="text-sm font-semibold text-slate-900">
               Password
             </label>
             <input
               id="login-password"
               type="password"
               autoComplete="current-password"
-              className="form-input"
+              className={inputClass}
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -116,14 +129,18 @@ export default function Login() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary btn-full" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className="w-full py-2.5 px-4 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 cursor-pointer transition"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 
-        <p className="auth-footer">
+        <p className="text-center text-sm text-slate-600">
           Don&apos;t have an account?{' '}
-          <Link to="/register" className="text-link">
+          <Link to="/register" className="text-blue-600 font-semibold hover:underline">
             Create one
           </Link>
         </p>

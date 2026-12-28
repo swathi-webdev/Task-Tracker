@@ -194,37 +194,59 @@ export default function Dashboard() {
   };
 
   return (
-    <main className="container dashboard-page">
-      <div className="dashboard-header">
+    <main className="w-full max-w-5xl mx-auto px-5 pt-8 pb-12 flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="page-title">Task Dashboard</h1>
-          <p className="page-subtitle">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Task Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
             Track priorities, due dates, and completion progress in one place.
           </p>
         </div>
 
-        <button type="button" className="btn btn-primary" onClick={openCreateModal}>
+        <button
+          type="button"
+          className="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 cursor-pointer transition"
+          onClick={openCreateModal}
+        >
           + New Task
         </button>
       </div>
 
       {/* Summary metrics from GET /api/tasks/summary */}
-      <section className="summary-grid" aria-label="Task summary">
-        <div className="summary-card">
-          <span className="summary-label">Total Tasks</span>
-          <strong className="summary-value">{summary.totalTasks}</strong>
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Task summary">
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-slate-300 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Total Tasks
+          </span>
+          <strong className="text-3xl font-bold leading-none text-slate-900">
+            {summary.totalTasks}
+          </strong>
         </div>
-        <div className="summary-card summary-pending">
-          <span className="summary-label">Pending</span>
-          <strong className="summary-value">{summary.pendingCount}</strong>
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-amber-600 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Pending
+          </span>
+          <strong className="text-3xl font-bold leading-none text-slate-900">
+            {summary.pendingCount}
+          </strong>
         </div>
-        <div className="summary-card summary-progress">
-          <span className="summary-label">In Progress</span>
-          <strong className="summary-value">{summary.inProgressCount}</strong>
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-blue-600 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            In Progress
+          </span>
+          <strong className="text-3xl font-bold leading-none text-slate-900">
+            {summary.inProgressCount}
+          </strong>
         </div>
-        <div className="summary-card summary-completed">
-          <span className="summary-label">Completed</span>
-          <strong className="summary-value">{summary.completedCount}</strong>
+        <div className="bg-white border border-slate-200 border-t-[3px] border-t-green-600 rounded-xl px-4.5 py-4 shadow-xs flex flex-col gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Completed
+          </span>
+          <strong className="text-3xl font-bold leading-none text-slate-900">
+            {summary.completedCount}
+          </strong>
         </div>
       </section>
 
@@ -242,13 +264,13 @@ export default function Dashboard() {
       />
 
       {pageError && (
-        <div className="section-alert">
+        <div className="-mt-1">
           <ErrorMessage message={pageError} onDismiss={() => setPageError('')} />
         </div>
       )}
 
       {isLoading ? (
-        <div className="panel-loading">
+        <div className="bg-white border border-slate-200 rounded-xl px-6 py-12 text-center">
           <LoadingSpinner label="Loading tasks..." />
         </div>
       ) : tasks.length === 0 ? (
@@ -264,7 +286,7 @@ export default function Dashboard() {
         />
       ) : (
         <>
-          <section className="task-list" aria-label="Task list">
+          <section className="flex flex-col gap-3" aria-label="Task list">
             {tasks.map((task) => (
               <TaskCard
                 key={task._id}
