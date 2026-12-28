@@ -1,19 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #4f46e5;
-  --color-primary-hover: #4338ca;
-  --color-secondary: #475569;
-  --color-warning: #d97706;
-  --color-warning-hover: #b45309;
-  --color-success: #059669;
-  --color-danger: #e11d48;
+  --color-primary: #0d6efd;
+  --color-primary-hover: #0b5ed7;
+  --color-secondary: #6c757d;
+  --color-secondary-hover: #5c636a;
+  --color-warning: #ffc107;
+  --color-warning-hover: #ffca2c;
+  --color-success: #198754;
+  --color-success-hover: #157347;
+  --color-danger: #dc3545;
+  --color-danger-hover: #bb2d3b;
 }
 
 @layer base {
   body {
     background-color: #f4f6fb;
-    color: #0f172a;
+    color: #212529;
     -webkit-font-smoothing: antialiased;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
       Cantarell, 'Helvetica Neue', sans-serif;
@@ -32,7 +35,7 @@
 @keyframes modalPopIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(16px) scale(0.95);
   }
   to {
     opacity: 1;
@@ -43,7 +46,7 @@
 @keyframes popIn {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.97);
+    transform: translateY(-8px) scale(0.95);
   }
   to {
     opacity: 1;
@@ -51,10 +54,21 @@
   }
 }
 
-@keyframes toastIn {
+@keyframes cardEnter {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -62,21 +76,54 @@
   }
 }
 
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shrinkBar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @layer utilities {
   .animate-fade-in {
-    animation: fadeIn 160ms ease-out both;
+    animation: fadeIn 180ms ease-out both;
   }
 
   .animate-modal-in {
-    animation: modalPopIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: modalPopIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .animate-pop-in {
-    animation: popIn 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: popIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-card-in {
+    animation: cardEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-rise-in {
+    animation: riseIn 240ms ease-out both;
   }
 
   .animate-toast-in {
-    animation: toastIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: toastIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-toast-bar {
+    transform-origin: left;
+    animation: shrinkBar 3s linear forwards;
   }
 
   .custom-scrollbar::-webkit-scrollbar {
@@ -98,6 +145,18 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-modal-in,
+  .animate-pop-in,
+  .animate-card-in,
+  .animate-rise-in,
+  .animate-toast-in,
+  .animate-toast-bar {
+    animation: none !important;
+  }
+}
+
 @media (min-width: 1024px) and (min-height: 760px) {
   .desktop-fixed-shell {
     height: calc(100vh - 4rem);
@@ -112,18 +171,9 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-in,
-  .animate-modal-in,
-  .animate-pop-in,
-  .animate-toast-in {
-    animation: none !important;
-  }
-}
-
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 cursor-pointer hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed disabled:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
   }
 
   .btn-sm {
@@ -131,27 +181,27 @@
   }
 
   .btn-primary {
-    @apply bg-primary text-white shadow-xs hover:bg-primary-hover active:scale-[0.99];
+    @apply bg-primary text-white shadow-xs hover:bg-primary-hover;
   }
 
   .btn-secondary {
-    @apply bg-white text-secondary border border-slate-300 shadow-2xs hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 active:scale-[0.99];
+    @apply bg-secondary text-white shadow-xs hover:bg-secondary-hover focus-visible:outline-secondary;
   }
 
   .btn-warning {
-    @apply bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 hover:border-amber-400 active:scale-[0.99] focus-visible:outline-warning;
+    @apply bg-warning text-slate-900 shadow-xs hover:bg-warning-hover focus-visible:outline-warning;
+  }
+
+  .btn-success {
+    @apply bg-success text-white shadow-xs hover:bg-success-hover focus-visible:outline-success;
   }
 
   .btn-danger {
-    @apply bg-danger text-white shadow-xs hover:bg-rose-700 active:scale-[0.99] focus-visible:outline-danger;
-  }
-
-  .btn-danger-soft {
-    @apply bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 hover:border-rose-300 active:scale-[0.99] focus-visible:outline-danger;
+    @apply bg-danger text-white shadow-xs hover:bg-danger-hover focus-visible:outline-danger;
   }
 
   .btn-ghost {
-    @apply bg-transparent text-secondary hover:bg-slate-100 hover:text-slate-900;
+    @apply bg-transparent text-secondary hover:bg-slate-200/70 hover:text-slate-900;
   }
 
   .badge {
@@ -159,23 +209,23 @@
   }
 
   .badge-primary {
-    @apply bg-indigo-50 text-indigo-700 border border-indigo-200;
+    @apply bg-blue-50 text-primary border border-blue-200;
   }
 
   .badge-secondary {
-    @apply bg-slate-100 text-slate-700 border border-slate-200;
+    @apply bg-slate-100 text-secondary border border-slate-200;
   }
 
   .badge-warning {
-    @apply bg-amber-50 text-amber-800 border border-amber-200;
+    @apply bg-amber-100 text-amber-900 border border-amber-300;
   }
 
   .badge-success {
-    @apply bg-emerald-50 text-emerald-800 border border-emerald-200;
+    @apply bg-emerald-50 text-success border border-emerald-200;
   }
 
   .badge-danger {
-    @apply bg-rose-50 text-rose-800 border border-rose-200;
+    @apply bg-rose-50 text-danger border border-rose-200;
   }
 
   .form-control {

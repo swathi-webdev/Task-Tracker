@@ -48,7 +48,7 @@ export default function Navbar() {
           className="inline-flex items-center gap-2.5 font-bold text-lg tracking-tight text-slate-900"
         >
           <span
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm font-bold shadow-xs"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-white text-sm font-bold shadow-xs transition-transform duration-150 hover:scale-105"
             aria-hidden="true"
           >
             TF
@@ -61,7 +61,7 @@ export default function Navbar() {
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
-                className="w-9 h-9 rounded-full border border-slate-300 bg-indigo-50 text-indigo-700 inline-flex items-center justify-center cursor-pointer transition-all duration-150 hover:bg-indigo-100 hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="w-9 h-9 rounded-full border border-blue-200 bg-blue-50 text-primary inline-flex items-center justify-center cursor-pointer transition-all duration-150 hover:bg-blue-100 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
@@ -92,7 +92,7 @@ export default function Navbar() {
                       {user?.name}
                     </span>
                     {user?.email && (
-                      <span className="text-xs text-slate-500 break-all">
+                      <span className="text-xs text-secondary break-all">
                         {user.email}
                       </span>
                     )}
@@ -101,7 +101,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     role="menuitem"
-                    className="w-full text-left rounded-lg px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors"
+                    className="w-full text-left rounded-lg px-3 py-2 text-sm font-semibold text-danger hover:bg-rose-50 cursor-pointer transition-colors"
                     onClick={handleLogout}
                   >
                     Log out

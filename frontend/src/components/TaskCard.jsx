@@ -16,7 +16,9 @@ const PRIORITY_BADGE = {
 
 export default function TaskCard({
   task,
+  index = 0,
   viewMode = 'grid',
+  onView,
   onEdit,
   onRequestDelete,
   onQuickStatusChange,
@@ -27,7 +29,8 @@ export default function TaskCard({
 
   return (
     <article
-      className={`bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 flex ${
+      style={{ animationDelay: `${Math.min(index * 40, 240)}ms` }}
+      className={`bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs animate-card-in transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 flex ${
         isGrid
           ? 'flex-col justify-between gap-4 h-full'
           : 'flex-col md:flex-row md:items-center justify-between gap-4'
@@ -35,15 +38,17 @@ export default function TaskCard({
     >
       <div className="flex-1 min-w-0 flex flex-col gap-2">
         <div className="flex items-start justify-between gap-2 flex-wrap">
-          <h3
-            className={`text-base font-semibold break-words ${
+          <button
+            type="button"
+            onClick={() => onView(task)}
+            className={`text-left text-base font-semibold break-words hover:text-primary transition-colors cursor-pointer ${
               task.status === 'Completed'
-                ? 'line-through text-slate-500'
+                ? 'line-through text-secondary'
                 : 'text-slate-900'
             }`}
           >
             {task.title}
-          </h3>
+          </button>
           <span
             className={`badge shrink-0 ${
               PRIORITY_BADGE[task.priority] || PRIORITY_BADGE.Medium
@@ -81,7 +86,7 @@ export default function TaskCard({
 
           <span
             className={`text-xs ${
-              overdue ? 'text-rose-600 font-semibold' : 'text-slate-500'
+              overdue ? 'text-danger font-semibold' : 'text-secondary'
             }`}
           >
             Due: {formatDate(task.dueDate)}
@@ -91,7 +96,7 @@ export default function TaskCard({
       </div>
 
       <div
-        className={`flex items-center justify-end gap-2 shrink-0 ${
+        className={`flex items-center justify-end gap-2 flex-wrap shrink-0 ${
           isGrid
             ? 'border-t border-slate-100 pt-3'
             : 'border-t border-slate-100 pt-3 md:border-t-0 md:pt-0'
@@ -100,13 +105,20 @@ export default function TaskCard({
         <button
           type="button"
           className="btn btn-secondary btn-sm"
+          onClick={() => onView(task)}
+        >
+          View
+        </button>
+        <button
+          type="button"
+          className="btn btn-warning btn-sm"
           onClick={() => onEdit(task)}
         >
           Edit
         </button>
         <button
           type="button"
-          className="btn btn-danger-soft btn-sm"
+          className="btn btn-danger btn-sm"
           onClick={() => onRequestDelete(task)}
         >
           Delete

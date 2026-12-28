@@ -87,7 +87,11 @@ export default function TaskForm({
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
           <div className="flex items-center gap-3">
             <span
-              className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600 inline-flex items-center justify-center shrink-0"
+              className={`w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0 ${
+                isEditMode
+                  ? 'bg-amber-100 border border-amber-300 text-amber-900'
+                  : 'bg-blue-50 border border-blue-200 text-primary'
+              }`}
               aria-hidden="true"
             >
               {isEditMode ? (
@@ -105,7 +109,7 @@ export default function TaskForm({
               <h2 id="task-form-heading" className="text-base font-bold text-slate-900">
                 {isEditMode ? 'Edit Task' : 'Create New Task'}
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-secondary">
                 {isEditMode
                   ? 'Update task details, status, or due date.'
                   : 'Fill in the details below to add a task.'}
@@ -115,7 +119,7 @@ export default function TaskForm({
 
           <button
             type="button"
-            className="w-8 h-8 rounded-lg text-xl leading-none text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 inline-flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors"
+            className="w-8 h-8 rounded-lg text-xl leading-none text-secondary hover:bg-slate-200/70 hover:text-slate-900 inline-flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors"
             onClick={onCancel}
             aria-label="Close modal"
             disabled={isSubmitting}
@@ -133,9 +137,9 @@ export default function TaskForm({
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <label htmlFor="task-title" className="text-sm font-semibold text-slate-900">
-                Title <span className="text-rose-600">*</span>
+                Title <span className="text-danger">*</span>
               </label>
-              <span className="text-xs text-slate-400">{title.length}/120</span>
+              <span className="text-xs text-secondary">{title.length}/120</span>
             </div>
             <input
               id="task-title"
@@ -155,7 +159,7 @@ export default function TaskForm({
               <label htmlFor="task-description" className="text-sm font-semibold text-slate-900">
                 Description
               </label>
-              <span className="text-xs text-slate-400">{description.length}/1000</span>
+              <span className="text-xs text-secondary">{description.length}/1000</span>
             </div>
             <textarea
               id="task-description"
@@ -232,10 +236,10 @@ export default function TaskForm({
               {isSubmitting
                 ? isEditMode
                   ? 'Saving...'
-                  : 'Creating...'
+                  : 'Adding...'
                 : isEditMode
                   ? 'Save changes'
-                  : 'Create task'}
+                  : 'Add task'}
             </button>
           </div>
         </form>

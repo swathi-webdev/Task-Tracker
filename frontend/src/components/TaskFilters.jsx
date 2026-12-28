@@ -122,8 +122,8 @@ export default function TaskFilters({
             type="button"
             className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all ${
               viewMode === 'grid'
-                ? 'bg-white text-indigo-700 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-primary shadow-2xs'
+                : 'text-secondary hover:text-slate-900'
             }`}
             onClick={() => onViewModeChange('grid')}
             aria-pressed={viewMode === 'grid'}
@@ -134,8 +134,8 @@ export default function TaskFilters({
             type="button"
             className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all ${
               viewMode === 'list'
-                ? 'bg-white text-indigo-700 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-primary shadow-2xs'
+                : 'text-secondary hover:text-slate-900'
             }`}
             onClick={() => onViewModeChange('list')}
             aria-pressed={viewMode === 'list'}

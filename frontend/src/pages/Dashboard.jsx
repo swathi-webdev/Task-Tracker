@@ -5,6 +5,7 @@ import ErrorMessage from '../components/ErrorMessage';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Pagination from '../components/Pagination';
 import TaskCard from '../components/TaskCard';
+import TaskDetailModal from '../components/TaskDetailModal';
 import TaskFilters from '../components/TaskFilters';
 import TaskForm from '../components/TaskForm';
 import { useAuth } from '../hooks/useAuth';
@@ -59,6 +60,7 @@ export default function Dashboard() {
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [viewingTask, setViewingTask] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
   const [taskToDelete, setTaskToDelete] = useState(null);
@@ -284,7 +286,7 @@ export default function Dashboard() {
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"
           aria-label="Task summary"
         >
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-secondary rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1">
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-secondary rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5">
             <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-secondary">
               Total Tasks
             </span>
@@ -293,8 +295,11 @@ export default function Dashboard() {
             </strong>
           </div>
 
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-warning rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-warning">
+          <div
+            style={{ animationDelay: '40ms' }}
+            className="bg-white border border-slate-200 border-t-[3px] border-t-warning rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5"
+          >
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-amber-700">
               Pending
             </span>
             <strong className="text-xl sm:text-2xl font-bold leading-none text-slate-900">
@@ -302,7 +307,10 @@ export default function Dashboard() {
             </strong>
           </div>
 
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-primary rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1">
+          <div
+            style={{ animationDelay: '80ms' }}
+            className="bg-white border border-slate-200 border-t-[3px] border-t-primary rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5"
+          >
             <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-primary">
               In Progress
             </span>
@@ -311,7 +319,10 @@ export default function Dashboard() {
             </strong>
           </div>
 
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-success rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1">
+          <div
+            style={{ animationDelay: '120ms' }}
+            className="bg-white border border-slate-200 border-t-[3px] border-t-success rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5"
+          >
             <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-success">
               Completed
             </span>
@@ -320,7 +331,10 @@ export default function Dashboard() {
             </strong>
           </div>
 
-          <div className="col-span-2 sm:col-span-2 lg:col-span-1 bg-white border border-slate-200 border-t-[3px] border-t-slate-800 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col justify-between gap-2">
+          <div
+            style={{ animationDelay: '160ms' }}
+            className="col-span-2 sm:col-span-2 lg:col-span-1 bg-white border border-slate-200 border-t-[3px] border-t-slate-800 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col justify-between gap-2 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5"
+          >
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Completion
@@ -418,18 +432,20 @@ export default function Dashboard() {
           />
         ) : (
           <section
-            className={`pb-2 animate-fade-in ${
+            className={`pb-2 ${
               viewMode === 'grid'
                 ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
                 : 'flex flex-col gap-3'
             }`}
             aria-label="Task list"
           >
-            {tasks.map((task) => (
+            {tasks.map((task, index) => (
               <TaskCard
                 key={task._id}
                 task={task}
+                index={index}
                 viewMode={viewMode}
+                onView={setViewingTask}
                 onEdit={openEditModal}
                 onRequestDelete={setTaskToDelete}
                 onQuickStatusChange={handleQuickStatusChange}
@@ -456,26 +472,37 @@ export default function Dashboard() {
       {/* Floating animated CRUD toast popup */}
       {feedbackMessage && (
         <div
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-xl flex items-center justify-between sm:justify-start gap-3 animate-toast-in"
+          key={feedbackMessage}
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 overflow-hidden rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-xl animate-toast-in"
           role="status"
         >
-          <span
-            className="w-5 h-5 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center text-xs shrink-0"
-            aria-hidden="true"
-          >
-            ✓
-          </span>
-          <span>{feedbackMessage}</span>
-          <button
-            type="button"
-            className="text-slate-300 hover:text-white text-lg leading-none cursor-pointer ml-1"
-            onClick={() => setFeedbackMessage('')}
-            aria-label="Dismiss notification"
-          >
-            ×
-          </button>
+          <div className="px-4 py-3 flex items-center justify-between sm:justify-start gap-3">
+            <span
+              className="w-5 h-5 rounded-full bg-success text-white inline-flex items-center justify-center text-xs shrink-0"
+              aria-hidden="true"
+            >
+              ✓
+            </span>
+            <span>{feedbackMessage}</span>
+            <button
+              type="button"
+              className="text-slate-300 hover:text-white text-lg leading-none cursor-pointer ml-1"
+              onClick={() => setFeedbackMessage('')}
+              aria-label="Dismiss notification"
+            >
+              ×
+            </button>
+          </div>
+          <div className="h-0.5 w-full bg-success animate-toast-bar" />
         </div>
       )}
+
+      <TaskDetailModal
+        task={viewingTask}
+        onClose={() => setViewingTask(null)}
+        onEdit={openEditModal}
+        onRequestDelete={setTaskToDelete}
+      />
 
       {isFormOpen && (
         <TaskForm

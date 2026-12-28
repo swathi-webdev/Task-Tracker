@@ -147,7 +147,7 @@ export default function Login() {
 
         <p className="text-center text-sm text-slate-600">
           Don&apos;t have an account?{' '}
-          <Link to="/register" className="text-indigo-600 font-semibold hover:underline">
+          <Link to="/register" className="text-primary font-semibold hover:underline">
             Create Account
           </Link>
         </p>

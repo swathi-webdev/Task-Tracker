@@ -7,7 +7,7 @@ export default function EmptyState({
   return (
     <div className="bg-white border border-slate-200 rounded-xl px-6 py-12 text-center flex flex-col items-center gap-2 animate-fade-in">
       <div
-        className="w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 inline-flex items-center justify-center text-xl font-bold mb-1"
+        className="w-11 h-11 rounded-full bg-blue-50 text-primary inline-flex items-center justify-center text-xl font-bold mb-1"
         aria-hidden="true"
       >
         ✓
