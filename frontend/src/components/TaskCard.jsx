@@ -14,6 +14,12 @@ const PRIORITY_BADGE = {
   High: 'badge-danger',
 };
 
+const PRIORITY_ACCENT = {
+  Low: 'border-l-slate-300',
+  Medium: 'border-l-primary',
+  High: 'border-l-danger',
+};
+
 export default function TaskCard({
   task,
   index = 0,
@@ -30,7 +36,9 @@ export default function TaskCard({
   return (
     <article
       style={{ animationDelay: `${Math.min(index * 40, 240)}ms` }}
-      className={`bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs animate-card-in transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 flex ${
+      className={`bg-white border border-slate-200 border-l-[3px] ${
+        PRIORITY_ACCENT[task.priority] || PRIORITY_ACCENT.Medium
+      } rounded-xl p-4 sm:p-5 shadow-2xs animate-card-in transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 flex ${
         isGrid
           ? 'flex-col justify-between gap-4 h-full'
           : 'flex-col md:flex-row md:items-center justify-between gap-4'

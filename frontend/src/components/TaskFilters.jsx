@@ -39,12 +39,22 @@ export default function TaskFilters({
         </svg>
         <input
           id="task-search"
-          type="search"
-          className="form-control pl-9"
+          type="text"
+          className={`form-control pl-9 ${searchInput ? 'pr-8' : ''}`}
           placeholder="Search tasks by title..."
           value={searchInput}
           onChange={(e) => onSearchChange(e.target.value)}
         />
+        {searchInput && (
+          <button
+            type="button"
+            onClick={() => onSearchChange('')}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 inline-flex items-center justify-center text-sm leading-none cursor-pointer transition-colors"
+            aria-label="Clear search"
+          >
+            ×
+          </button>
+        )}
       </div>
 
       <div className="lg:w-36">
@@ -106,10 +116,11 @@ export default function TaskFilters({
         {hasActiveFilters && (
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-warning btn-sm"
             onClick={onResetFilters}
           >
-            Reset
+            <span aria-hidden="true">↺</span>
+            <span>Reset</span>
           </button>
         )}
 

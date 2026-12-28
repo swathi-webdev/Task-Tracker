@@ -267,8 +267,10 @@ export default function Dashboard() {
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 break-words">
               {ownerName ? `${ownerName}'s Workspace` : 'Task Workspace'}
             </h1>
-            <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
-              Plan, filter, and track every task across your workflow.
+            <p className="mt-0.5 text-xs sm:text-sm text-secondary">
+              {summary.totalTasks > 0
+                ? `${summary.pendingCount} pending · ${summary.inProgressCount} in progress · ${summary.completedCount} completed`
+                : 'Plan, prioritize, and track your tasks in one focused workspace.'}
             </p>
           </div>
 
@@ -277,7 +279,7 @@ export default function Dashboard() {
             className="btn btn-primary w-full sm:w-auto"
             onClick={openCreateModal}
           >
-            + New Task
+            + 
           </button>
         </div>
 
@@ -428,6 +430,7 @@ export default function Dashboard() {
                 : 'Create your first task to organize your upcoming work.'
             }
             actionLabel={hasActiveFilters ? 'Reset filters' : 'Create your first task'}
+            actionVariant={hasActiveFilters ? 'warning' : 'primary'}
             onAction={hasActiveFilters ? handleResetFilters : openCreateModal}
           />
         ) : (

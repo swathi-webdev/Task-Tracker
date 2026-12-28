@@ -61,7 +61,7 @@ export default function Navbar() {
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
-                className="w-9 h-9 rounded-full border border-blue-200 bg-blue-50 text-primary inline-flex items-center justify-center cursor-pointer transition-all duration-150 hover:bg-blue-100 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="w-9 h-9 rounded-full border border-teal-200 bg-teal-50 text-primary inline-flex items-center justify-center cursor-pointer transition-all duration-150 hover:bg-teal-100 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"

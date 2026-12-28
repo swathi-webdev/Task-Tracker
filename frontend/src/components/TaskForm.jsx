@@ -90,7 +90,7 @@ export default function TaskForm({
               className={`w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0 ${
                 isEditMode
                   ? 'bg-amber-100 border border-amber-300 text-amber-900'
-                  : 'bg-blue-50 border border-blue-200 text-primary'
+                  : 'bg-teal-50 border border-teal-200 text-primary'
               }`}
               aria-hidden="true"
             >
