@@ -23,6 +23,17 @@ const connectDB = async () => {
     return conn;
   } catch (error) {
     console.error(`MongoDB connection error: ${error.message}`);
+
+    if (
+      error.message.includes('tlsv1 alert internal error') ||
+      error.message.includes('SSL alert number 80') ||
+      error.name === 'MongooseServerSelectionError'
+    ) {
+      console.error(
+        'Hint: MongoDB Atlas rejected the connection. Check Atlas -> Security -> Network Access and add your current IP (or 0.0.0.0/0 for dynamic IPs), and verify your cluster is Active (not Paused).'
+      );
+    }
+
     throw error;
   }
 };
