@@ -3,9 +3,6 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import ErrorMessage from '../components/ErrorMessage';
 import { useAuth } from '../hooks/useAuth';
 
-const inputClass =
-  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
-
 export default function Login() {
   const { isAuthenticated, login, sessionMessage, clearSessionMessage } = useAuth();
   const navigate = useNavigate();
@@ -67,7 +64,7 @@ export default function Login() {
   return (
     <main className="flex-1 flex items-center justify-center px-4 py-8">
       <section
-        className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col gap-4.5"
+        className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col gap-4.5 animate-modal-in"
         aria-labelledby="login-heading"
       >
         <div className="flex flex-col gap-1">
@@ -81,7 +78,7 @@ export default function Login() {
 
         {successBanner && (
           <div
-            className="px-3.5 py-3 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-semibold"
+            className="px-3.5 py-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-semibold animate-fade-in"
             role="status"
           >
             {successBanner}
@@ -106,7 +103,7 @@ export default function Login() {
               id="login-email"
               type="email"
               autoComplete="email"
-              className={inputClass}
+              className="form-control"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -123,7 +120,7 @@ export default function Login() {
                 id="login-password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                className={`${inputClass} pr-16`}
+                className="form-control pr-16"
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -141,7 +138,7 @@ export default function Login() {
 
           <button
             type="submit"
-            className="w-full py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 cursor-pointer transition"
+            className="btn btn-primary w-full py-2.5"
             disabled={isSubmitting}
           >
             {isSubmitting ? 'Signing in...' : 'Sign in'}
@@ -150,7 +147,7 @@ export default function Login() {
 
         <p className="text-center text-sm text-slate-600">
           Don&apos;t have an account?{' '}
-          <Link to="/register" className="text-blue-600 font-semibold hover:underline">
+          <Link to="/register" className="text-indigo-600 font-semibold hover:underline">
             Create one
           </Link>
         </p>

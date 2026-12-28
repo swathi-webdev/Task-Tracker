@@ -29,7 +29,7 @@ export default function Pagination({
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"
-          className="px-3 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition"
+          className="btn btn-secondary btn-sm"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
         >
@@ -41,10 +41,8 @@ export default function Pagination({
             <button
               key={pageNumber}
               type="button"
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
-                pageNumber === currentPage
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              className={`btn btn-sm ${
+                pageNumber === currentPage ? 'btn-primary' : 'btn-ghost'
               }`}
               onClick={() => onPageChange(pageNumber)}
               aria-current={pageNumber === currentPage ? 'page' : undefined}
@@ -56,7 +54,7 @@ export default function Pagination({
 
         <button
           type="button"
-          className="px-3 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition"
+          className="btn btn-secondary btn-sm"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
         >

@@ -6,7 +6,7 @@ export default function LoadingSpinner({ label = 'Loading...' }) {
       aria-live="polite"
     >
       <span
-        className="w-5 h-5 border-2 border-slate-300 border-t-blue-600 rounded-full animate-spin"
+        className="w-5 h-5 border-2 border-slate-300 border-t-indigo-600 rounded-full animate-spin"
         aria-hidden="true"
       />
       {label && <span>{label}</span>}

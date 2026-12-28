@@ -1,9 +1,6 @@
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
 const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
 
-const controlClass =
-  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
-
 export default function TaskFilters({
   searchInput,
   onSearchChange,
@@ -20,7 +17,7 @@ export default function TaskFilters({
 }) {
   return (
     <section
-      className="bg-white border border-slate-200 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center gap-3 shadow-xs"
+      className="bg-white border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center gap-2.5 shadow-2xs"
       aria-label="Task search, filters, and view options"
     >
       <div className="relative sm:col-span-2 lg:flex-1 lg:min-w-[200px]">
@@ -43,7 +40,7 @@ export default function TaskFilters({
         <input
           id="task-search"
           type="search"
-          className={`${controlClass} pl-9`}
+          className="form-control pl-9"
           placeholder="Search tasks by title..."
           value={searchInput}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -56,7 +53,7 @@ export default function TaskFilters({
         </label>
         <select
           id="filter-status"
-          className={controlClass}
+          className="form-control"
           value={status}
           onChange={(e) => onStatusChange(e.target.value)}
         >
@@ -75,7 +72,7 @@ export default function TaskFilters({
         </label>
         <select
           id="filter-priority"
-          className={controlClass}
+          className="form-control"
           value={priority}
           onChange={(e) => onPriorityChange(e.target.value)}
         >
@@ -94,7 +91,7 @@ export default function TaskFilters({
         </label>
         <select
           id="sort-tasks"
-          className={controlClass}
+          className="form-control"
           value={sortValue}
           onChange={(e) => onSortChange(e.target.value)}
         >
@@ -109,7 +106,7 @@ export default function TaskFilters({
         {hasActiveFilters && (
           <button
             type="button"
-            className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition"
+            className="btn btn-secondary btn-sm"
             onClick={onResetFilters}
           >
             Reset
@@ -117,15 +114,15 @@ export default function TaskFilters({
         )}
 
         <div
-          className="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-0.5 ml-auto sm:ml-0"
+          className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 ml-auto sm:ml-0"
           role="group"
           aria-label="Layout view mode"
         >
           <button
             type="button"
-            className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+            className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all ${
               viewMode === 'grid'
-                ? 'bg-white text-slate-900 shadow-xs'
+                ? 'bg-white text-indigo-700 shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
             onClick={() => onViewModeChange('grid')}
@@ -135,9 +132,9 @@ export default function TaskFilters({
           </button>
           <button
             type="button"
-            className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+            className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all ${
               viewMode === 'list'
-                ? 'bg-white text-slate-900 shadow-xs'
+                ? 'bg-white text-indigo-700 shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
             onClick={() => onViewModeChange('list')}

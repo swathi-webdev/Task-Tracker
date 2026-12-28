@@ -3,9 +3,6 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import ErrorMessage from '../components/ErrorMessage';
 import { useAuth } from '../hooks/useAuth';
 
-const inputClass =
-  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
-
 export default function Register() {
   const { isAuthenticated, register } = useAuth();
   const navigate = useNavigate();
@@ -100,7 +97,7 @@ export default function Register() {
   return (
     <main className="flex-1 flex items-center justify-center px-4 py-8">
       <section
-        className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs flex flex-col gap-4.5"
+        className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col gap-4.5 animate-modal-in"
         aria-labelledby="register-heading"
       >
         <div className="flex flex-col gap-1">
@@ -127,7 +124,7 @@ export default function Register() {
               id="register-name"
               type="text"
               autoComplete="name"
-              className={inputClass}
+              className="form-control"
               placeholder="Jane Doe"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -144,7 +141,7 @@ export default function Register() {
               id="register-email"
               type="email"
               autoComplete="email"
-              className={inputClass}
+              className="form-control"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -162,7 +159,7 @@ export default function Register() {
                 id="register-password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                className={`${inputClass} pr-16`}
+                className="form-control pr-16"
                 placeholder="Min. 8 chars (upper, lower, number)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -190,7 +187,7 @@ export default function Register() {
               id="register-confirm-password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              className={inputClass}
+              className="form-control"
               placeholder="Re-enter your password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -201,7 +198,7 @@ export default function Register() {
 
           <button
             type="submit"
-            className="w-full py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 cursor-pointer transition"
+            className="btn btn-primary w-full py-2.5"
             disabled={isSubmitting}
           >
             {isSubmitting ? 'Creating account...' : 'Create account'}
@@ -210,7 +207,7 @@ export default function Register() {
 
         <p className="text-center text-sm text-slate-600">
           Already have an account?{' '}
-          <Link to="/login" className="text-blue-600 font-semibold hover:underline">
+          <Link to="/login" className="text-indigo-600 font-semibold hover:underline">
             Sign in
           </Link>
         </p>

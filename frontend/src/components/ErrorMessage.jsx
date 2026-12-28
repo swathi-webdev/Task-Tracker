@@ -5,7 +5,7 @@ export default function ErrorMessage({ message, errors = [], onDismiss }) {
 
   return (
     <div
-      className="flex items-start justify-between gap-3 px-3.5 py-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm"
+      className="flex items-start justify-between gap-3 px-3.5 py-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-sm animate-fade-in"
       role="alert"
     >
       <div>
@@ -21,7 +21,7 @@ export default function ErrorMessage({ message, errors = [], onDismiss }) {
       {onDismiss && (
         <button
           type="button"
-          className="text-lg leading-none text-red-700 hover:text-red-900 cursor-pointer"
+          className="text-lg leading-none text-rose-700 hover:text-rose-900 cursor-pointer"
           onClick={onDismiss}
           aria-label="Dismiss error"
         >

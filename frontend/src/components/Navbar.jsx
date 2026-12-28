@@ -41,14 +41,14 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-20 w-full bg-white border-b border-slate-200">
+    <header className="sticky top-0 z-20 w-full bg-white/95 backdrop-blur-xs border-b border-slate-200">
       <div className="max-w-5xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-4">
         <Link
           to="/"
           className="inline-flex items-center gap-2.5 font-bold text-lg tracking-tight text-slate-900"
         >
           <span
-            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white text-sm font-bold"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white text-sm font-bold shadow-xs"
             aria-hidden="true"
           >
             TF
@@ -61,7 +61,7 @@ export default function Navbar() {
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
-                className="w-9 h-9 rounded-full border border-slate-300 bg-slate-100 text-slate-800 inline-flex items-center justify-center cursor-pointer transition hover:bg-slate-200 hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                className="w-9 h-9 rounded-full border border-slate-300 bg-indigo-50 text-indigo-700 inline-flex items-center justify-center cursor-pointer transition-all duration-150 hover:bg-indigo-100 hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
@@ -84,7 +84,7 @@ export default function Navbar() {
 
               {menuOpen && (
                 <div
-                  className="absolute right-0 top-[calc(100%+0.5rem)] min-w-56 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 z-30"
+                  className="absolute right-0 top-[calc(100%+0.5rem)] min-w-56 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 z-30 animate-pop-in"
                   role="menu"
                 >
                   <div className="px-3 py-2 flex flex-col gap-0.5">
@@ -101,7 +101,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     role="menuitem"
-                    className="w-full text-left rounded-md px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 cursor-pointer transition"
+                    className="w-full text-left rounded-lg px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors"
                     onClick={handleLogout}
                   >
                     Log out

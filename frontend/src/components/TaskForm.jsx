@@ -5,9 +5,6 @@ import ErrorMessage from './ErrorMessage';
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
 const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
 
-const inputClass =
-  'w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
-
 export default function TaskForm({
   initialTask = null,
   onSubmit,
@@ -76,7 +73,7 @@ export default function TaskForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="task-form-heading"
@@ -86,14 +83,39 @@ export default function TaskForm({
         }
       }}
     >
-      <div className="w-full max-w-lg bg-white rounded-2xl p-6 shadow-xl flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2 id="task-form-heading" className="text-lg font-bold text-slate-900">
-            {isEditMode ? 'Edit Task' : 'Create New Task'}
-          </h2>
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar bg-white border border-slate-200 rounded-2xl shadow-2xl animate-modal-in">
+        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
+          <div className="flex items-center gap-3">
+            <span
+              className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600 inline-flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
+              {isEditMode ? (
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              )}
+            </span>
+            <div>
+              <h2 id="task-form-heading" className="text-base font-bold text-slate-900">
+                {isEditMode ? 'Edit Task' : 'Create New Task'}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {isEditMode
+                  ? 'Update task details, status, or due date.'
+                  : 'Fill in the details below to add a task.'}
+              </p>
+            </div>
+          </div>
+
           <button
             type="button"
-            className="text-2xl leading-none text-slate-500 hover:text-slate-800 p-1 cursor-pointer disabled:opacity-60"
+            className="w-8 h-8 rounded-lg text-xl leading-none text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 inline-flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors"
             onClick={onCancel}
             aria-label="Close modal"
             disabled={isSubmitting}
@@ -102,7 +124,7 @@ export default function TaskForm({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} noValidate className="p-6 flex flex-col gap-4">
           {validationError && <ErrorMessage message={validationError} />}
           {serverError && (
             <ErrorMessage message={serverError.message} errors={serverError.errors} />
@@ -111,14 +133,14 @@ export default function TaskForm({
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <label htmlFor="task-title" className="text-sm font-semibold text-slate-900">
-                Title <span className="text-red-600">*</span>
+                Title <span className="text-rose-600">*</span>
               </label>
               <span className="text-xs text-slate-400">{title.length}/120</span>
             </div>
             <input
               id="task-title"
               type="text"
-              className={inputClass}
+              className="form-control"
               placeholder="e.g. Finalize API documentation"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -137,7 +159,7 @@ export default function TaskForm({
             </div>
             <textarea
               id="task-description"
-              className={`${inputClass} resize-y`}
+              className="form-control resize-y"
               rows={3}
               placeholder="Optional context, acceptance criteria, or notes..."
               value={description}
@@ -153,7 +175,7 @@ export default function TaskForm({
               </label>
               <select
                 id="task-status"
-                className={inputClass}
+                className="form-control"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
@@ -171,7 +193,7 @@ export default function TaskForm({
               </label>
               <select
                 id="task-priority"
-                className={inputClass}
+                className="form-control"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
               >
@@ -191,26 +213,22 @@ export default function TaskForm({
             <input
               id="task-due-date"
               type="date"
-              className={inputClass}
+              className="form-control"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
             />
           </div>
 
-          <div className="flex justify-end gap-2.5 mt-1">
+          <div className="pt-2 border-t border-slate-100 flex justify-end gap-2.5">
             <button
               type="button"
-              className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer disabled:opacity-60 transition"
+              className="btn btn-secondary"
               onClick={onCancel}
               disabled={isSubmitting}
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-lg bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer disabled:opacity-60 transition"
-              disabled={isSubmitting}
-            >
+            <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
               {isSubmitting
                 ? isEditMode
                   ? 'Saving...'

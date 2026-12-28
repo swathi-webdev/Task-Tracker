@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import ErrorMessage from '../components/ErrorMessage';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -51,7 +52,8 @@ export default function Dashboard() {
   const [editingTask, setEditingTask] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
-  const [deletingTaskId, setDeletingTaskId] = useState(null);
+  const [taskToDelete, setTaskToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [updatingTaskId, setUpdatingTaskId] = useState(null);
 
   // Debounce search input to reduce unnecessary API requests
@@ -218,12 +220,17 @@ export default function Dashboard() {
     }
   };
 
-  const handleDeleteTask = async (taskId) => {
-    setDeletingTaskId(taskId);
+  const handleConfirmDelete = async () => {
+    if (!taskToDelete?._id) {
+      return;
+    }
+
+    setIsDeleting(true);
     setPageError('');
 
     try {
-      await deleteTask(taskId);
+      await deleteTask(taskToDelete._id);
+      setTaskToDelete(null);
       setFeedbackMessage('Task deleted.');
 
       // Step back one page if the last item on a non-first page was deleted
@@ -234,189 +241,179 @@ export default function Dashboard() {
       }
     } catch (error) {
       setPageError(error.response?.data?.message || 'Failed to delete task.');
+      setTaskToDelete(null);
     } finally {
-      setDeletingTaskId(null);
+      setIsDeleting(false);
     }
   };
 
   return (
-    <main className="w-full max-w-5xl mx-auto px-4 sm:px-5 py-6 sm:py-8 flex flex-col gap-5 sm:gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {user?.name ? `${user.name.split(' ')[0]}'s Workspace` : 'Task Workspace'}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Plan, filter, and track every task across your workflow.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 cursor-pointer transition shadow-xs"
-          onClick={openCreateModal}
-        >
-          + New Task
-        </button>
-      </div>
-
-      {/* Summary metrics + live completion progress from GET /api/tasks/summary */}
-      <section
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"
-        aria-label="Task summary"
-      >
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-slate-400 rounded-xl px-4 py-3.5 shadow-xs flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Total Tasks
-          </span>
-          <strong className="text-2xl sm:text-3xl font-bold leading-none text-slate-900">
-            {summary.totalTasks}
-          </strong>
-        </div>
-
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-amber-500 rounded-xl px-4 py-3.5 shadow-xs flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Pending
-          </span>
-          <strong className="text-2xl sm:text-3xl font-bold leading-none text-slate-900">
-            {summary.pendingCount}
-          </strong>
-        </div>
-
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-blue-600 rounded-xl px-4 py-3.5 shadow-xs flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            In Progress
-          </span>
-          <strong className="text-2xl sm:text-3xl font-bold leading-none text-slate-900">
-            {summary.inProgressCount}
-          </strong>
-        </div>
-
-        <div className="bg-white border border-slate-200 border-t-[3px] border-t-emerald-600 rounded-xl px-4 py-3.5 shadow-xs flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Completed
-          </span>
-          <strong className="text-2xl sm:text-3xl font-bold leading-none text-slate-900">
-            {summary.completedCount}
-          </strong>
-        </div>
-
-        <div className="col-span-2 sm:col-span-2 lg:col-span-1 bg-white border border-slate-200 border-t-[3px] border-t-slate-800 rounded-xl px-4 py-3.5 shadow-xs flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Completion
-            </span>
-            <strong className="text-sm font-bold text-slate-900">
-              {completionPercent}%
-            </strong>
+    <main className="w-full max-w-5xl mx-auto px-4 sm:px-5 py-6 sm:py-7 flex flex-col gap-5 lg:h-[calc(100vh-4rem)] lg:overflow-hidden">
+      {/* Fixed top workspace controls on desktop */}
+      <div className="shrink-0 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              {user?.name ? `${user.name.split(' ')[0]}'s Workspace` : 'Task Workspace'}
+            </h1>
+            <p className="mt-0.5 text-sm text-slate-600">
+              Plan, filter, and track every task across your workflow.
+            </p>
           </div>
-          <div
-            className="w-full h-2 rounded-full bg-slate-100 overflow-hidden"
-            role="progressbar"
-            aria-valuenow={completionPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Overall task completion percentage"
-          >
-            <div
-              className="h-full bg-emerald-600 rounded-full transition-all duration-300"
-              style={{ width: `${completionPercent}%` }}
-            />
-          </div>
-        </div>
-      </section>
 
-      {/* Quick status tabs synchronized with backend status query */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Quick status filter">
-        {statusTabs.map((tab) => {
-          const isActive = statusFilter === tab.value;
-          return (
-            <button
-              key={tab.label}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => handleStatusChange(tab.value)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer transition ${
-                isActive
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-xs ${
-                  isActive ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-600'
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <TaskFilters
-        searchInput={searchInput}
-        onSearchChange={setSearchInput}
-        status={statusFilter}
-        onStatusChange={handleStatusChange}
-        priority={priorityFilter}
-        onPriorityChange={handlePriorityChange}
-        sortValue={sortValue}
-        onSortChange={handleSortChange}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        hasActiveFilters={hasActiveFilters}
-        onResetFilters={handleResetFilters}
-      />
-
-      {feedbackMessage && (
-        <div
-          className="px-4 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-semibold flex items-center justify-between"
-          role="status"
-        >
-          <span>{feedbackMessage}</span>
           <button
             type="button"
-            className="text-emerald-700 hover:text-emerald-900 text-lg leading-none cursor-pointer"
-            onClick={() => setFeedbackMessage('')}
-            aria-label="Dismiss notification"
+            className="btn btn-primary w-full sm:w-auto"
+            onClick={openCreateModal}
           >
-            ×
+            + New Task
           </button>
         </div>
-      )}
 
-      {pageError && (
-        <div className="-mt-1">
-          <ErrorMessage message={pageError} onDismiss={() => setPageError('')} />
-        </div>
-      )}
+        {/* Summary metrics + live completion progress from GET /api/tasks/summary */}
+        <section
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
+          aria-label="Task summary"
+        >
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-slate-400 rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Total Tasks
+            </span>
+            <strong className="text-2xl font-bold leading-none text-slate-900">
+              {summary.totalTasks}
+            </strong>
+          </div>
 
-      {isLoading ? (
-        <div className="bg-white border border-slate-200 rounded-xl px-6 py-14 text-center">
-          <LoadingSpinner label="Loading tasks..." />
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-amber-500 rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Pending
+            </span>
+            <strong className="text-2xl font-bold leading-none text-slate-900">
+              {summary.pendingCount}
+            </strong>
+          </div>
+
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-indigo-600 rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              In Progress
+            </span>
+            <strong className="text-2xl font-bold leading-none text-slate-900">
+              {summary.inProgressCount}
+            </strong>
+          </div>
+
+          <div className="bg-white border border-slate-200 border-t-[3px] border-t-emerald-600 rounded-xl px-4 py-3 shadow-2xs flex flex-col gap-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Completed
+            </span>
+            <strong className="text-2xl font-bold leading-none text-slate-900">
+              {summary.completedCount}
+            </strong>
+          </div>
+
+          <div className="col-span-2 sm:col-span-2 lg:col-span-1 bg-white border border-slate-200 border-t-[3px] border-t-slate-800 rounded-xl px-4 py-3 shadow-2xs flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Completion
+              </span>
+              <strong className="text-sm font-bold text-slate-900">
+                {completionPercent}%
+              </strong>
+            </div>
+            <div
+              className="w-full h-2 rounded-full bg-slate-100 overflow-hidden"
+              role="progressbar"
+              aria-valuenow={completionPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Overall task completion percentage"
+            >
+              <div
+                className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+                style={{ width: `${completionPercent}%` }}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Quick status tabs synchronized with backend status query */}
+        <div
+          className="flex items-center gap-2 overflow-x-auto pb-0.5 custom-scrollbar"
+          role="tablist"
+          aria-label="Quick status filter"
+        >
+          {statusTabs.map((tab) => {
+            const isActive = statusFilter === tab.value;
+            return (
+              <button
+                key={tab.label}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleStatusChange(tab.value)}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer transition-all duration-150 ${
+                  isActive
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-xs ${
+                    isActive ? 'bg-indigo-500 text-white' : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      ) : tasks.length === 0 ? (
-        <EmptyState
-          title={hasActiveFilters ? 'No matching tasks' : 'No tasks yet'}
-          description={
-            hasActiveFilters
-              ? 'Try clearing or adjusting your search and filter criteria.'
-              : 'Create your first task to organize your upcoming work.'
-          }
-          actionLabel={hasActiveFilters ? 'Reset filters' : 'Create your first task'}
-          onAction={hasActiveFilters ? handleResetFilters : openCreateModal}
+
+        <TaskFilters
+          searchInput={searchInput}
+          onSearchChange={setSearchInput}
+          status={statusFilter}
+          onStatusChange={handleStatusChange}
+          priority={priorityFilter}
+          onPriorityChange={handlePriorityChange}
+          sortValue={sortValue}
+          onSortChange={handleSortChange}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          hasActiveFilters={hasActiveFilters}
+          onResetFilters={handleResetFilters}
         />
-      ) : (
-        <>
+
+        {pageError && (
+          <ErrorMessage message={pageError} onDismiss={() => setPageError('')} />
+        )}
+      </div>
+
+      {/* Scrollable task content region */}
+      <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar lg:pr-1">
+        {isLoading ? (
+          <div className="bg-white border border-slate-200 rounded-xl px-6 py-14 text-center">
+            <LoadingSpinner label="Loading tasks..." />
+          </div>
+        ) : tasks.length === 0 ? (
+          <EmptyState
+            title={hasActiveFilters ? 'No matching tasks' : 'No tasks yet'}
+            description={
+              hasActiveFilters
+                ? 'Try clearing or adjusting your search and filter criteria.'
+                : 'Create your first task to organize your upcoming work.'
+            }
+            actionLabel={hasActiveFilters ? 'Reset filters' : 'Create your first task'}
+            onAction={hasActiveFilters ? handleResetFilters : openCreateModal}
+          />
+        ) : (
           <section
-            className={
+            className={`pb-2 animate-fade-in ${
               viewMode === 'grid'
                 ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
                 : 'flex flex-col gap-3'
-            }
+            }`}
             aria-label="Task list"
           >
             {tasks.map((task) => (
@@ -425,14 +422,18 @@ export default function Dashboard() {
                 task={task}
                 viewMode={viewMode}
                 onEdit={openEditModal}
-                onDelete={handleDeleteTask}
+                onRequestDelete={setTaskToDelete}
                 onQuickStatusChange={handleQuickStatusChange}
-                isDeleting={deletingTaskId === task._id}
                 isUpdatingStatus={updatingTaskId === task._id}
               />
             ))}
           </section>
+        )}
+      </div>
 
+      {/* Pinned pagination bar */}
+      {!isLoading && tasks.length > 0 && (
+        <div className="shrink-0">
           <Pagination
             currentPage={pagination.currentPage}
             totalPages={pagination.totalPages}
@@ -440,7 +441,31 @@ export default function Dashboard() {
             limit={pagination.limit}
             onPageChange={setPage}
           />
-        </>
+        </div>
+      )}
+
+      {/* Floating animated CRUD toast popup */}
+      {feedbackMessage && (
+        <div
+          className="fixed bottom-5 right-5 z-40 max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-xl flex items-center gap-3 animate-toast-in"
+          role="status"
+        >
+          <span
+            className="w-5 h-5 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center text-xs shrink-0"
+            aria-hidden="true"
+          >
+            ✓
+          </span>
+          <span>{feedbackMessage}</span>
+          <button
+            type="button"
+            className="text-slate-300 hover:text-white text-lg leading-none cursor-pointer ml-1"
+            onClick={() => setFeedbackMessage('')}
+            aria-label="Dismiss notification"
+          >
+            ×
+          </button>
+        </div>
       )}
 
       {isFormOpen && (
@@ -452,6 +477,24 @@ export default function Dashboard() {
           serverError={formError}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(taskToDelete)}
+        title="Delete task"
+        message={
+          taskToDelete
+            ? `Are you sure you want to delete "${taskToDelete.title}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete task"
+        isProcessing={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          if (!isDeleting) {
+            setTaskToDelete(null);
+          }
+        }}
+      />
     </main>
   );
 }
