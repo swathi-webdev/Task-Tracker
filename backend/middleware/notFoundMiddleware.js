@@ -1,0 +1,12 @@
+/**
+ * Handles requests to undefined API routes without leaking server internals.
+ */
+const notFoundMiddleware = (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `Route not found: ${req.method} ${req.originalUrl}`,
+    errors: [],
+  });
+};
+
+module.exports = notFoundMiddleware;
