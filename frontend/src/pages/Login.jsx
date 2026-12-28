@@ -42,11 +42,19 @@ export default function Login() {
       await login({ email: trimmedEmail, password });
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      const apiError = error.response?.data;
-      setErrorState({
-        message: apiError?.message || 'Unable to sign in. Please try again.',
-        errors: apiError?.errors || [],
-      });
+      if (!error.response) {
+        setErrorState({
+          message:
+            'Unable to connect to the server. Make sure the backend API is running on port 5000.',
+          errors: [],
+        });
+      } else {
+        const apiError = error.response.data;
+        setErrorState({
+          message: apiError?.message || 'Unable to sign in. Please try again.',
+          errors: apiError?.errors || [],
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
