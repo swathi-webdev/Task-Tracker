@@ -1,11 +1,41 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return undefined;
+    }
+
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   const handleLogout = () => {
+    setMenuOpen(false);
     logout();
     navigate('/login');
   };
@@ -20,31 +50,54 @@ export default function Navbar() {
           <span>TaskFlow</span>
         </Link>
 
-        <nav className="navbar-actions" aria-label="Primary navigation">
-          {isAuthenticated ? (
-            <>
-              <span className="navbar-user" title={user?.email}>
-                {user?.name}
-              </span>
+        {isAuthenticated && (
+          <nav className="navbar-actions" aria-label="User navigation">
+            <div className="profile-menu" ref={menuRef}>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={handleLogout}
+                className="profile-trigger"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                aria-label="Open profile menu"
               >
-                Log out
+                <svg
+                  className="profile-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
               </button>
-            </>
-          ) : (
-            <div className="navbar-auth-links">
-              <Link to="/login" className="btn btn-ghost btn-sm">
-                Sign in
-              </Link>
-              <Link to="/register" className="btn btn-primary btn-sm">
-                Get started
-              </Link>
+
+              {menuOpen && (
+                <div className="profile-dropdown" role="menu">
+                  <div className="profile-dropdown-header">
+                    <span className="profile-dropdown-name">{user?.name}</span>
+                    {user?.email && (
+                      <span className="profile-dropdown-email">{user.email}</span>
+                    )}
+                  </div>
+                  <div className="profile-dropdown-divider" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="profile-dropdown-item profile-dropdown-logout"
+                    onClick={handleLogout}
+                  >
+                    Log out
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-        </nav>
+          </nav>
+        )}
       </div>
     </header>
   );
