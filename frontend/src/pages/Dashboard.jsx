@@ -292,21 +292,13 @@ export default function Dashboard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
-            <span className="hidden lg:inline-flex items-center gap-1 text-xs text-secondary">
-              <kbd className="px-1.5 py-0.5 rounded border border-slate-200 bg-white text-[11px] font-semibold">
-                N
-              </kbd>
-              <span>new task</span>
-            </span>
-            <button
-              type="button"
-              className="btn btn-primary w-full sm:w-auto"
-              onClick={openCreateModal}
-            >
-              + New Task
-            </button>
-          </div>
+          <button
+            type="button"
+            className="btn btn-primary w-full sm:w-auto"
+            onClick={openCreateModal}
+          >
+            + 
+          </button>
         </div>
 
         {/* Summary metrics + live completion progress from GET /api/tasks/summary */}

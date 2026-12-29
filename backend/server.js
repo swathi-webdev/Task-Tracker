@@ -57,6 +57,19 @@ app.use((req, _res, next) => {
   next();
 });
 
+// Root API info endpoint
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'TaskFlow API is running',
+    data: {
+      health: '/api/health',
+      auth: '/api/auth',
+      tasks: '/api/tasks',
+    },
+  });
+});
+
 // Health check endpoint to verify server and database readiness
 app.get('/api/health', (req, res) => {
   const dbStates = {
