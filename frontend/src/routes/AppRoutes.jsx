@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from '../components/ProtectedRoute';
+import CreateTask from '../pages/CreateTask';
 import Dashboard from '../pages/Dashboard';
 import Login from '../pages/Login';
 import NotFound from '../pages/NotFound';
@@ -23,6 +24,46 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/tasks"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/pending"
+        element={
+          <ProtectedRoute>
+            <Dashboard fixedStatus="Pending" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/progress"
+        element={
+          <ProtectedRoute>
+            <Dashboard fixedStatus="In Progress" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/completed"
+        element={
+          <ProtectedRoute>
+            <Dashboard fixedStatus="Completed" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/tasks/create"
+        element={
+          <ProtectedRoute>
+            <CreateTask />
           </ProtectedRoute>
         }
       />

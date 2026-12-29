@@ -18,13 +18,14 @@ export default function TaskFilters({
   onSortChange,
   viewMode,
   onViewModeChange,
+  showStatusFilter = true,
 }) {
   return (
     <section
-      className="bg-white border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center gap-2.5 shadow-2xs"
+      className="bg-white border border-slate-200 rounded-xl p-3 grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-nowrap lg:items-center gap-2.5 shadow-2xs"
       aria-label="Task search, filters, and view options"
     >
-      <div className="relative sm:col-span-2 lg:flex-1 lg:min-w-[200px]">
+      <div className="relative col-span-2 sm:col-span-4 lg:flex-1 lg:min-w-[180px]">
         <label htmlFor="task-search" className="sr-only">
           Search tasks by title
         </label>
@@ -68,26 +69,32 @@ export default function TaskFilters({
         )}
       </div>
 
-      <div className="lg:w-36">
-        <label htmlFor="filter-status" className="sr-only">
-          Filter by status
-        </label>
-        <select
-          id="filter-status"
-          className="form-control"
-          value={status}
-          onChange={(e) => onStatusChange(e.target.value)}
-        >
-          <option value="">All statuses</option>
-          {STATUS_OPTIONS.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-      </div>
+      {showStatusFilter && (
+        <div className="col-span-1 sm:col-span-2 lg:w-36 lg:shrink-0">
+          <label htmlFor="filter-status" className="sr-only">
+            Filter by status
+          </label>
+          <select
+            id="filter-status"
+            className="form-control"
+            value={status}
+            onChange={(e) => onStatusChange(e.target.value)}
+          >
+            <option value="">All statuses</option>
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
-      <div className="lg:w-36">
+      <div
+        className={`${
+          showStatusFilter ? 'col-span-1 sm:col-span-2' : 'col-span-2 sm:col-span-2'
+        } lg:w-36 lg:shrink-0`}
+      >
         <label htmlFor="filter-priority" className="sr-only">
           Filter by priority
         </label>
@@ -106,7 +113,7 @@ export default function TaskFilters({
         </select>
       </div>
 
-      <div className="sm:col-span-2 lg:w-44">
+      <div className="col-span-2 sm:col-span-2 lg:w-44 lg:shrink-0">
         <label htmlFor="sort-tasks" className="sr-only">
           Sort tasks
         </label>
@@ -123,9 +130,9 @@ export default function TaskFilters({
         </select>
       </div>
 
-      <div className="sm:col-span-2 flex items-center justify-end lg:ml-auto">
+      <div className="col-span-2 sm:col-span-2 flex items-center justify-end lg:ml-auto lg:shrink-0">
         <div
-          className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5"
+          className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5"
           role="group"
           aria-label="Layout view mode"
         >
@@ -133,7 +140,7 @@ export default function TaskFilters({
             <button
               key={mode.id}
               type="button"
-              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all ${
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold text-center cursor-pointer transition-all ${
                 viewMode === mode.id
                   ? 'bg-white text-primary shadow-2xs'
                   : 'text-secondary hover:text-slate-900'

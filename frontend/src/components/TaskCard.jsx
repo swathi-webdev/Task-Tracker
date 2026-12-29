@@ -147,7 +147,7 @@ export default function TaskCard({
       </div>
 
       <div
-        className={`flex items-center justify-end gap-2 flex-wrap shrink-0 ${
+        className={`grid grid-cols-3 sm:flex items-center sm:justify-end gap-2 shrink-0 ${
           isStacked
             ? 'border-t border-slate-100 pt-3'
             : 'border-t border-slate-100 pt-3 md:border-t-0 md:pt-0'

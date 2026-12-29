@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import ErrorMessage from '../components/ErrorMessage';
@@ -10,7 +11,6 @@ import TaskFilters from '../components/TaskFilters';
 import TaskForm from '../components/TaskForm';
 import { useAuth } from '../hooks/useAuth';
 import {
-  createTask,
   deleteTask,
   getTasks,
   getTaskSummary,
@@ -18,6 +18,13 @@ import {
 } from '../services/taskService';
 
 const PAGE_LIMIT = 9;
+
+const STATUS_ROUTE_MAP = {
+  '': '/dashboard',
+  Pending: '/pending',
+  'In Progress': '/progress',
+  Completed: '/completed',
+};
 
 const formatWorkspaceOwner = (fullName) => {
   const firstWord = fullName?.trim().split(/\s+/)[0] || '';
@@ -27,8 +34,10 @@ const formatWorkspaceOwner = (fullName) => {
   return firstWord.charAt(0).toUpperCase() + firstWord.slice(1);
 };
 
-export default function Dashboard() {
+export default function Dashboard({ fixedStatus = '' }) {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const ownerName = formatWorkspaceOwner(user?.name);
 
   const [tasks, setTasks] = useState([]);
@@ -48,7 +57,6 @@ export default function Dashboard() {
   // Query & view state
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [sortValue, setSortValue] = useState('createdAt:desc');
   const [page, setPage] = useState(1);
@@ -66,6 +74,19 @@ export default function Dashboard() {
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [updatingTaskId, setUpdatingTaskId] = useState(null);
+
+  // Reset pagination when route status changes (/dashboard, /pending, /progress, /completed)
+  useEffect(() => {
+    setPage(1);
+  }, [fixedStatus]);
+
+  // Display feedback forwarded from routes like /tasks/create
+  useEffect(() => {
+    if (location.state?.feedbackMessage) {
+      setFeedbackMessage(location.state.feedbackMessage);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   // Debounce search input to reduce unnecessary API requests
   useEffect(() => {
@@ -87,7 +108,7 @@ export default function Dashboard() {
     return () => clearTimeout(timer);
   }, [feedbackMessage]);
 
-  // Keyboard shortcuts: '/' focuses search, 'n' opens New Task modal
+  // Keyboard shortcuts: '/' focuses search, 'n' navigates to /tasks/create
   useEffect(() => {
     const handleShortcut = (event) => {
       if (isFormOpen || viewingTask || taskToDelete) {
@@ -104,15 +125,13 @@ export default function Dashboard() {
         document.getElementById('task-search')?.focus();
       } else if (event.key === 'n' || event.key === 'N') {
         event.preventDefault();
-        setEditingTask(null);
-        setFormError(null);
-        setIsFormOpen(true);
+        navigate('/tasks/create');
       }
     };
 
     document.addEventListener('keydown', handleShortcut);
     return () => document.removeEventListener('keydown', handleShortcut);
-  }, [isFormOpen, viewingTask, taskToDelete]);
+  }, [isFormOpen, viewingTask, taskToDelete, navigate]);
 
   const fetchSummary = useCallback(async () => {
     const response = await getTaskSummary();
@@ -123,7 +142,7 @@ export default function Dashboard() {
     const [sortBy, order] = sortValue.split(':');
     const response = await getTasks({
       search: debouncedSearch,
-      status: statusFilter,
+      status: fixedStatus,
       priority: priorityFilter,
       sortBy,
       order,
@@ -133,7 +152,7 @@ export default function Dashboard() {
 
     setTasks(response.data.tasks);
     setPagination(response.data.pagination);
-  }, [debouncedSearch, statusFilter, priorityFilter, sortValue, page]);
+  }, [debouncedSearch, fixedStatus, priorityFilter, sortValue, page]);
 
   const loadDashboardData = useCallback(async () => {
     setIsLoading(true);
@@ -155,7 +174,7 @@ export default function Dashboard() {
   }, [loadDashboardData]);
 
   const hasActiveFilters = Boolean(
-    searchInput.trim() || statusFilter || priorityFilter || sortValue !== 'createdAt:desc'
+    searchInput.trim() || fixedStatus || priorityFilter || sortValue !== 'createdAt:desc'
   );
 
   const completionPercent =
@@ -164,15 +183,20 @@ export default function Dashboard() {
       : 0;
 
   const statusTabs = [
-    { label: 'All', value: '', count: summary.totalTasks },
-    { label: 'Pending', value: 'Pending', count: summary.pendingCount },
-    { label: 'In Progress', value: 'In Progress', count: summary.inProgressCount },
-    { label: 'Completed', value: 'Completed', count: summary.completedCount },
+    { label: 'All', value: '', to: '/dashboard', count: summary.totalTasks },
+    { label: 'Pending', value: 'Pending', to: '/pending', count: summary.pendingCount },
+    {
+      label: 'In Progress',
+      value: 'In Progress',
+      to: '/progress',
+      count: summary.inProgressCount,
+    },
+    { label: 'Completed', value: 'Completed', to: '/completed', count: summary.completedCount },
   ];
 
   const handleStatusChange = (value) => {
-    setStatusFilter(value);
-    setPage(1);
+    const targetRoute = STATUS_ROUTE_MAP[value] || '/dashboard';
+    navigate(targetRoute);
   };
 
   const handlePriorityChange = (value) => {
@@ -183,12 +207,6 @@ export default function Dashboard() {
   const handleSortChange = (value) => {
     setSortValue(value);
     setPage(1);
-  };
-
-  const openCreateModal = () => {
-    setEditingTask(null);
-    setFormError(null);
-    setIsFormOpen(true);
   };
 
   const openEditModal = (task) => {
@@ -207,19 +225,16 @@ export default function Dashboard() {
   };
 
   const handleFormSubmit = async (payload) => {
+    if (!editingTask?._id) {
+      return;
+    }
+
     setIsSubmitting(true);
     setFormError(null);
 
     try {
-      if (editingTask?._id) {
-        await updateTask(editingTask._id, payload);
-        setFeedbackMessage('Task updated successfully.');
-      } else {
-        await createTask(payload);
-        setPage(1);
-        setFeedbackMessage('Task created successfully.');
-      }
-
+      await updateTask(editingTask._id, payload);
+      setFeedbackMessage('Task updated successfully.');
       setIsFormOpen(false);
       setEditingTask(null);
       await loadDashboardData();
@@ -262,7 +277,6 @@ export default function Dashboard() {
       setTaskToDelete(null);
       setFeedbackMessage('Task deleted.');
 
-      // Step back one page if the last item on a non-first page was deleted
       if (tasks.length === 1 && page > 1) {
         setPage((prev) => prev - 1);
       } else {
@@ -292,13 +306,9 @@ export default function Dashboard() {
             </p>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-primary w-full sm:w-auto"
-            onClick={openCreateModal}
-          >
-            + 
-          </button>
+          <Link to="/tasks/create" className="btn btn-primary w-full sm:w-auto">
+            + New Task
+          </Link>
         </div>
 
         {/* Summary metrics + live completion progress from GET /api/tasks/summary */}
@@ -306,16 +316,20 @@ export default function Dashboard() {
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"
           aria-label="Task summary"
         >
-          <div className="bg-white border border-slate-200 border-t-[3px] border-t-secondary rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5">
+          <Link
+            to="/dashboard"
+            className="bg-white border border-slate-200 border-t-[3px] border-t-secondary rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5"
+          >
             <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-secondary">
               Total Tasks
             </span>
             <strong className="text-xl sm:text-2xl font-bold leading-none text-slate-900">
               {summary.totalTasks}
             </strong>
-          </div>
+          </Link>
 
-          <div
+          <Link
+            to="/pending"
             style={{ animationDelay: '40ms' }}
             className="bg-white border border-slate-200 border-t-[3px] border-t-warning rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5"
           >
@@ -325,9 +339,10 @@ export default function Dashboard() {
             <strong className="text-xl sm:text-2xl font-bold leading-none text-slate-900">
               {summary.pendingCount}
             </strong>
-          </div>
+          </Link>
 
-          <div
+          <Link
+            to="/progress"
             style={{ animationDelay: '80ms' }}
             className="bg-white border border-slate-200 border-t-[3px] border-t-primary rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5"
           >
@@ -337,9 +352,10 @@ export default function Dashboard() {
             <strong className="text-xl sm:text-2xl font-bold leading-none text-slate-900">
               {summary.inProgressCount}
             </strong>
-          </div>
+          </Link>
 
-          <div
+          <Link
+            to="/completed"
             style={{ animationDelay: '120ms' }}
             className="bg-white border border-slate-200 border-t-[3px] border-t-success rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs flex flex-col gap-1 animate-rise-in transition-transform duration-200 hover:-translate-y-0.5"
           >
@@ -349,7 +365,7 @@ export default function Dashboard() {
             <strong className="text-xl sm:text-2xl font-bold leading-none text-slate-900">
               {summary.completedCount}
             </strong>
-          </div>
+          </Link>
 
           <div
             style={{ animationDelay: '160ms' }}
@@ -379,22 +395,19 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* Quick status tabs synchronized with backend status query */}
-        <div
-          className="flex items-center gap-2 overflow-x-auto pb-0.5 custom-scrollbar"
-          role="tablist"
+        {/* Status tabs linked directly to routes (/dashboard, /pending, /progress, /completed) */}
+        <nav
+          className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2"
           aria-label="Quick status filter"
         >
           {statusTabs.map((tab) => {
-            const isActive = statusFilter === tab.value;
+            const isActive = fixedStatus === tab.value;
             return (
-              <button
-                key={tab.label}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleStatusChange(tab.value)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer transition-all duration-150 ${
+              <Link
+                key={tab.to}
+                to={tab.to}
+                aria-current={isActive ? 'page' : undefined}
+                className={`inline-flex items-center justify-between sm:justify-start gap-2 px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
                   isActive
                     ? 'bg-primary text-white shadow-xs'
                     : 'bg-white border border-slate-200 text-secondary hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900'
@@ -408,15 +421,15 @@ export default function Dashboard() {
                 >
                   {tab.count}
                 </span>
-              </button>
+              </Link>
             );
           })}
-        </div>
+        </nav>
 
         <TaskFilters
           searchInput={searchInput}
           onSearchChange={setSearchInput}
-          status={statusFilter}
+          status={fixedStatus}
           onStatusChange={handleStatusChange}
           priority={priorityFilter}
           onPriorityChange={handlePriorityChange}
@@ -439,14 +452,18 @@ export default function Dashboard() {
           </div>
         ) : tasks.length === 0 ? (
           <EmptyState
-            title={hasActiveFilters ? 'No matching tasks' : 'No tasks yet'}
+            title={
+              hasActiveFilters
+                ? 'No matching tasks'
+                : 'No tasks yet'
+            }
             description={
               hasActiveFilters
                 ? 'Try clearing or adjusting your search and filter criteria.'
                 : 'Create your first task to organize your upcoming work.'
             }
             actionLabel={hasActiveFilters ? undefined : 'Create your first task'}
-            onAction={hasActiveFilters ? undefined : openCreateModal}
+            onAction={hasActiveFilters ? undefined : () => navigate('/tasks/create')}
           />
         ) : viewMode === 'board' ? (
           <section

@@ -45,7 +45,7 @@ export default function Navbar() {
       <div className="max-w-5xl mx-auto px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-4">
         <Link
           to="/dashboard"
-          className="inline-flex items-center gap-2.5 font-bold text-lg tracking-tight text-slate-900"
+          className="inline-flex items-center gap-2.5 font-bold text-lg tracking-tight text-slate-900 shrink-0"
         >
           <span
             className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-white text-sm font-bold shadow-xs transition-transform duration-150 hover:scale-105"
