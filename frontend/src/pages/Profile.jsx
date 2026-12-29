@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import ErrorMessage from '../components/ErrorMessage';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { useAuth } from '../hooks/useAuth';
@@ -8,8 +8,7 @@ import { getTaskSummary } from '../services/taskService';
 import { formatDate } from '../utils/formatDate';
 
 export default function Profile() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [profile, setProfile] = useState(user);
   const [summary, setSummary] = useState({
@@ -57,11 +56,6 @@ export default function Profile() {
     };
   }, []);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
   const completionPercent =
     summary.totalTasks > 0
       ? Math.round((summary.completedCount / summary.totalTasks) * 100)
@@ -76,10 +70,6 @@ export default function Profile() {
         <Link to="/dashboard" className="btn btn-secondary btn-sm">
           ← Back to Dashboard
         </Link>
-
-        <button type="button" className="btn btn-danger btn-sm" onClick={handleLogout}>
-          Log out
-        </button>
       </div>
 
       {isLoading ? (
@@ -114,13 +104,6 @@ export default function Profile() {
                 <span className="text-slate-900 font-medium">
                   {profile?.createdAt ? formatDate(profile.createdAt) : 'Active account'}
                 </span>
-              </div>
-
-              <div>
-                <span className="block text-xs font-semibold uppercase tracking-wider text-secondary">
-                  Session Duration
-                </span>
-                <span className="text-slate-900 font-medium">24 hours (JWT Bearer)</span>
               </div>
             </div>
           </section>
