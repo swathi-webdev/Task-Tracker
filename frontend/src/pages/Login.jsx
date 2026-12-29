@@ -15,10 +15,10 @@ export default function Login() {
   const [errorState, setErrorState] = useState({ message: '', errors: [] });
 
   const successBanner = location.state?.successMessage || '';
-  const redirectTo = location.state?.from?.pathname || '/';
+  const redirectTo = location.state?.from?.pathname || '/dashboard';
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   const handleSubmit = async (e) => {

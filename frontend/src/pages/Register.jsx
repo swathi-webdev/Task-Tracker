@@ -16,7 +16,7 @@ export default function Register() {
   const [errorState, setErrorState] = useState({ message: '', errors: [] });
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   const validateForm = () => {
@@ -69,7 +69,7 @@ export default function Register() {
         password,
       });
 
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (error) {
       if (!error.response) {
         setErrorState({

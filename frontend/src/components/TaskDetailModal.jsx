@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { formatDate, isTaskOverdue } from '../utils/formatDate';
 
 const STATUS_BADGE = {
@@ -104,6 +105,13 @@ export default function TaskDetailModal({ task, onClose, onEdit, onRequestDelete
         </div>
 
         <div className="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-end gap-2">
+          <Link
+            to={`/tasks/${task._id}`}
+            className="btn btn-secondary btn-sm mr-auto"
+            onClick={onClose}
+          >
+            Open page
+          </Link>
           <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
             Close
           </button>

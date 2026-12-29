@@ -74,6 +74,7 @@ Tracker App/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
+│   │   │   ├── ConfirmDialog.jsx
 │   │   │   ├── EmptyState.jsx
 │   │   │   ├── ErrorMessage.jsx
 │   │   │   ├── LoadingSpinner.jsx
@@ -81,6 +82,7 @@ Tracker App/
 │   │   │   ├── Pagination.jsx
 │   │   │   ├── ProtectedRoute.jsx
 │   │   │   ├── TaskCard.jsx
+│   │   │   ├── TaskDetailModal.jsx
 │   │   │   ├── TaskFilters.jsx
 │   │   │   └── TaskForm.jsx
 │   │   ├── context/
@@ -91,7 +93,11 @@ Tracker App/
 │   │   │   ├── Dashboard.jsx
 │   │   │   ├── Login.jsx
 │   │   │   ├── NotFound.jsx
-│   │   │   └── Register.jsx
+│   │   │   ├── Profile.jsx
+│   │   │   ├── Register.jsx
+│   │   │   └── TaskDetails.jsx
+│   │   ├── routes/
+│   │   │   └── AppRoutes.jsx
 │   │   ├── services/
 │   │   │   ├── api.js             # Axios instance + JWT & 401 interceptors
 │   │   │   ├── authService.js

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { formatDate, isTaskOverdue } from '../utils/formatDate';
 
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
@@ -110,13 +111,9 @@ export default function TaskCard({
             : 'border-t border-slate-100 pt-3 md:border-t-0 md:pt-0'
         }`}
       >
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={() => onView(task)}
-        >
+        <Link to={`/tasks/${task._id}`} className="btn btn-secondary btn-sm">
           View
-        </button>
+        </Link>
         <button
           type="button"
           className="btn btn-warning btn-sm"

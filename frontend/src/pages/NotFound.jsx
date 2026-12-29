@@ -9,7 +9,7 @@ export default function NotFound() {
         <p className="text-sm text-slate-600 mb-2">
           The page you are looking for does not exist or has been moved.
         </p>
-        <Link to="/" className="btn btn-primary">
+        <Link to="/dashboard" className="btn btn-primary">
           Back to Dashboard
         </Link>
       </section>

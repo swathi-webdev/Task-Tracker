@@ -44,7 +44,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-20 w-full bg-white/95 backdrop-blur-xs border-b border-slate-200">
       <div className="max-w-5xl mx-auto px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-4">
         <Link
-          to="/"
+          to="/dashboard"
           className="inline-flex items-center gap-2.5 font-bold text-lg tracking-tight text-slate-900"
         >
           <span
@@ -97,6 +97,23 @@ export default function Navbar() {
                       </span>
                     )}
                   </div>
+                  <div className="h-px bg-slate-200 my-1" />
+                  <Link
+                    to="/dashboard"
+                    role="menuitem"
+                    className="block w-full text-left rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Dashboard
+                  </Link>
+                  <Link
+                    to="/profile"
+                    role="menuitem"
+                    className="block w-full text-left rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Profile
+                  </Link>
                   <div className="h-px bg-slate-200 my-1" />
                   <button
                     type="button"
