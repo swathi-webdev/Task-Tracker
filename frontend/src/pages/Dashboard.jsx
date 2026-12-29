@@ -87,6 +87,33 @@ export default function Dashboard() {
     return () => clearTimeout(timer);
   }, [feedbackMessage]);
 
+  // Keyboard shortcuts: '/' focuses search, 'n' opens New Task modal
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if (isFormOpen || viewingTask || taskToDelete) {
+        return;
+      }
+
+      const tagName = event.target?.tagName;
+      if (tagName === 'INPUT' || tagName === 'TEXTAREA' || tagName === 'SELECT') {
+        return;
+      }
+
+      if (event.key === '/') {
+        event.preventDefault();
+        document.getElementById('task-search')?.focus();
+      } else if (event.key === 'n' || event.key === 'N') {
+        event.preventDefault();
+        setEditingTask(null);
+        setFormError(null);
+        setIsFormOpen(true);
+      }
+    };
+
+    document.addEventListener('keydown', handleShortcut);
+    return () => document.removeEventListener('keydown', handleShortcut);
+  }, [isFormOpen, viewingTask, taskToDelete]);
+
   const fetchSummary = useCallback(async () => {
     const response = await getTaskSummary();
     setSummary(response.data);
@@ -265,13 +292,21 @@ export default function Dashboard() {
             </p>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-primary w-full sm:w-auto"
-            onClick={openCreateModal}
-          >
-            + 
-          </button>
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <span className="hidden lg:inline-flex items-center gap-1 text-xs text-secondary">
+              <kbd className="px-1.5 py-0.5 rounded border border-slate-200 bg-white text-[11px] font-semibold">
+                N
+              </kbd>
+              <span>new task</span>
+            </span>
+            <button
+              type="button"
+              className="btn btn-primary w-full sm:w-auto"
+              onClick={openCreateModal}
+            >
+              + New Task
+            </button>
+          </div>
         </div>
 
         {/* Summary metrics + live completion progress from GET /api/tasks/summary */}
@@ -421,6 +456,60 @@ export default function Dashboard() {
             actionLabel={hasActiveFilters ? undefined : 'Create your first task'}
             onAction={hasActiveFilters ? undefined : openCreateModal}
           />
+        ) : viewMode === 'board' ? (
+          <section
+            className="grid grid-cols-1 lg:grid-cols-3 gap-4 pb-2 animate-fade-in"
+            aria-label="Kanban task board"
+          >
+            {[
+              { status: 'Pending', dotClass: 'bg-warning' },
+              { status: 'In Progress', dotClass: 'bg-primary' },
+              { status: 'Completed', dotClass: 'bg-success' },
+            ].map((column) => {
+              const columnTasks = tasks.filter((t) => t.status === column.status);
+              return (
+                <div
+                  key={column.status}
+                  className="bg-slate-100/75 border border-slate-200 rounded-xl p-3 flex flex-col gap-3 min-h-[220px]"
+                >
+                  <div className="flex items-center justify-between px-1">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full ${column.dotClass}`}
+                        aria-hidden="true"
+                      />
+                      <h2 className="text-sm font-bold text-slate-800">{column.status}</h2>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-secondary">
+                      {columnTasks.length}
+                    </span>
+                  </div>
+
+                  {columnTasks.length === 0 ? (
+                    <p className="text-xs text-secondary text-center py-8 px-3 border border-dashed border-slate-300 rounded-lg bg-white/50">
+                      No {column.status.toLowerCase()} tasks on this page.
+                    </p>
+                  ) : (
+                    <div className="flex flex-col gap-3">
+                      {columnTasks.map((task, index) => (
+                        <TaskCard
+                          key={task._id}
+                          task={task}
+                          index={index}
+                          viewMode="board"
+                          onView={setViewingTask}
+                          onEdit={openEditModal}
+                          onRequestDelete={setTaskToDelete}
+                          onQuickStatusChange={handleQuickStatusChange}
+                          isUpdatingStatus={updatingTaskId === task._id}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </section>
         ) : (
           <section
             className={`pb-2 ${

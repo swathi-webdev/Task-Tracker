@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { toDateInputValue } from '../utils/formatDate';
+import { getOffsetDateInputValue, toDateInputValue } from '../utils/formatDate';
 import ErrorMessage from './ErrorMessage';
 
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
@@ -200,6 +200,35 @@ export default function TaskForm({
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
             />
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              {[
+                { label: 'Today', value: getOffsetDateInputValue(0) },
+                { label: 'Tomorrow', value: getOffsetDateInputValue(1) },
+                { label: 'Next Week', value: getOffsetDateInputValue(7) },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setDueDate(preset.value)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                    dueDate === preset.value
+                      ? 'bg-teal-50 border-teal-300 text-primary'
+                      : 'bg-slate-50 border-slate-200 text-secondary hover:bg-slate-100'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+              {dueDate && (
+                <button
+                  type="button"
+                  onClick={() => setDueDate('')}
+                  className="px-2.5 py-1 rounded-md text-xs font-medium text-secondary hover:bg-slate-100 cursor-pointer transition-colors"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="pt-2 border-t border-slate-100 flex justify-end gap-2.5">

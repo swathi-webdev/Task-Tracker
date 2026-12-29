@@ -160,7 +160,7 @@ export default function Profile() {
               </div>
             </div>
 
-            <div className="pt-2 space-y-2">
+            <div className="pt-2 space-y-3">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="text-secondary uppercase tracking-wider">
                   Completion Rate
@@ -168,16 +168,51 @@ export default function Profile() {
                 <span className="text-slate-900">{completionPercent}%</span>
               </div>
               <div
-                className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"
+                className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex"
                 role="progressbar"
                 aria-valuenow={completionPercent}
                 aria-valuemin={0}
                 aria-valuemax={100}
               >
-                <div
-                  className="h-full bg-success rounded-full transition-all duration-300"
-                  style={{ width: `${completionPercent}%` }}
-                />
+                {summary.totalTasks > 0 ? (
+                  <>
+                    <div
+                      className="h-full bg-success transition-all duration-300"
+                      style={{
+                        width: `${(summary.completedCount / summary.totalTasks) * 100}%`,
+                      }}
+                      title={`Completed: ${summary.completedCount}`}
+                    />
+                    <div
+                      className="h-full bg-primary transition-all duration-300"
+                      style={{
+                        width: `${(summary.inProgressCount / summary.totalTasks) * 100}%`,
+                      }}
+                      title={`In Progress: ${summary.inProgressCount}`}
+                    />
+                    <div
+                      className="h-full bg-warning transition-all duration-300"
+                      style={{
+                        width: `${(summary.pendingCount / summary.totalTasks) * 100}%`,
+                      }}
+                      title={`Pending: ${summary.pendingCount}`}
+                    />
+                  </>
+                ) : null}
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-secondary">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
+                  Completed ({summary.completedCount})
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
+                  In Progress ({summary.inProgressCount})
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-warning" aria-hidden="true" />
+                  Pending ({summary.pendingCount})
+                </span>
               </div>
             </div>
           </section>

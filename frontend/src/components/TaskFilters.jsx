@@ -1,6 +1,12 @@
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Completed'];
 const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
 
+const VIEW_MODES = [
+  { id: 'grid', label: 'Grid' },
+  { id: 'list', label: 'List' },
+  { id: 'board', label: 'Board' },
+];
+
 export default function TaskFilters({
   searchInput,
   onSearchChange,
@@ -38,12 +44,12 @@ export default function TaskFilters({
         <input
           id="task-search"
           type="text"
-          className={`form-control pl-9 ${searchInput ? 'pr-8' : ''}`}
+          className={`form-control pl-9 ${searchInput ? 'pr-8' : 'lg:pr-10'}`}
           placeholder="Search tasks by title..."
           value={searchInput}
           onChange={(e) => onSearchChange(e.target.value)}
         />
-        {searchInput && (
+        {searchInput ? (
           <button
             type="button"
             onClick={() => onSearchChange('')}
@@ -52,6 +58,13 @@ export default function TaskFilters({
           >
             ×
           </button>
+        ) : (
+          <kbd
+            className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          >
+            /
+          </kbd>
         )}
       </div>
 
@@ -116,30 +129,21 @@ export default function TaskFilters({
           role="group"
           aria-label="Layout view mode"
         >
-          <button
-            type="button"
-            className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all ${
-              viewMode === 'grid'
-                ? 'bg-white text-primary shadow-2xs'
-                : 'text-secondary hover:text-slate-900'
-            }`}
-            onClick={() => onViewModeChange('grid')}
-            aria-pressed={viewMode === 'grid'}
-          >
-            Grid
-          </button>
-          <button
-            type="button"
-            className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all ${
-              viewMode === 'list'
-                ? 'bg-white text-primary shadow-2xs'
-                : 'text-secondary hover:text-slate-900'
-            }`}
-            onClick={() => onViewModeChange('list')}
-            aria-pressed={viewMode === 'list'}
-          >
-            List
-          </button>
+          {VIEW_MODES.map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all ${
+                viewMode === mode.id
+                  ? 'bg-white text-primary shadow-2xs'
+                  : 'text-secondary hover:text-slate-900'
+              }`}
+              onClick={() => onViewModeChange(mode.id)}
+              aria-pressed={viewMode === mode.id}
+            >
+              {mode.label}
+            </button>
+          ))}
         </div>
       </div>
     </section>
